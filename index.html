@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#142337">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NM Journal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Njenga Markets Journal: a trading journal with analytics, playbooks, daily journal and post-market analysis.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23142337'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23C5A66B'%3ENM%3C/text%3E%3C/svg%3E">
 <title>Njenga Markets Journal</title>
@@ -189,6 +195,9 @@ table.heat{border-collapse:separate;border-spacing:3px}.heat td,.heat th{padding
 .kpis.rk .sub{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
 table.st th,table.st td{padding-left:7px;padding-right:7px}table.st{font-size:13.5px}
 @media(pointer:coarse){.ic{min-width:40px;min-height:40px}.x{min-width:38px;min-height:38px}.mini{min-height:36px;padding:6px 12px}.chips button,.seg button,.jmood button{min-height:40px}}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:85;background:var(--brand);color:var(--on);padding:10px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:calc(100vw - 24px)}.upd[hidden]{display:none}
+.upd .mini{background:transparent;color:var(--on);border-color:rgba(242,235,221,.45)}.upd .mini.go{background:var(--gold);color:var(--brand);border-color:var(--gold)}
+@media(max-width:820px){.upd{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body class="booting">
@@ -354,6 +363,7 @@ table.st th,table.st td{padding-left:7px;padding-right:7px}table.st{font-size:13
 </section>
 <div class="bd" id="bd" hidden></div><div class="lb" id="lb" hidden><img alt="Screenshot"></div><div class="lb nv" id="nv" hidden><div class="panel nvc" id="nvc"></div></div>
 <div class="lb nv" id="pma" hidden><div class="panel nvc" id="pmac2"></div></div>
+<div class="upd" id="upd" hidden role="status"><span>A new version is ready.</span><button type="button" class="mini go" id="updgo">Reload</button><button type="button" class="mini" id="updx">Later</button></div>
 <div class="lb nv" id="cmd" hidden><div class="panel cmdc"><input id="cmdq" placeholder="Type a command, or search your trades…" aria-label="Command" autocomplete="off"><ul id="cmdl" role="listbox"></ul></div></div>
 <div class="lb nv" id="st" hidden><div class="panel nvc" id="stc">
 <button type="button" class="x dclose" id="stx" aria-label="Close">✕</button>
@@ -369,7 +379,7 @@ table.st th,table.st td{padding-left:7px;padding-right:7px}table.st{font-size:13
 <h3 style="margin-top:16px">Cloud sync (Firebase)</h3>
 <p class="note" id="fbstate" style="margin:0 0 10px"></p>
 <label>Firebase config<textarea id="fbcfg" rows="7" spellcheck="false" placeholder="apiKey: &quot;…&quot;,&#10;authDomain: &quot;…&quot;,&#10;projectId: &quot;…&quot;,&#10;appId: &quot;…&quot;"></textarea></label>
-<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbexp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><input type="file" id="jfile" accept=".json,application/json" hidden></div>
+<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbexp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="cim">Import CSV</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
 <details><summary>Setup steps</summary>
 <ol>
 <li>Go to console.firebase.google.com and create a project (you can turn Analytics off).</li>
@@ -389,6 +399,10 @@ service cloud.firestore {
 }</pre>
 <p class="note">Google sign-in only works when the journal is opened from a web address, not from a file on your computer. Each trade is stored as its own small document under your account, and only you can read it.</p>
 </details>
+<h3 style="margin-top:16px">Install as an app</h3>
+<p class="note" id="instn" style="margin:0 0 8px"></p>
+<button type="button" class="mini go" id="instb" hidden>Install app</button>
+<p class="note" id="ver" style="margin:18px 0 0"></p>
 </div></div><button type="button" class="fab" id="fab" aria-label="Log a trade">+</button><div class="toasts" id="toasts" aria-live="polite"></div>
 <footer><div class="motto"><i></i><span>PATIENCE. DISCIPLINE. CONSISTENCY.</span><i></i></div><p>Personal journal records, including prop firm evaluation accounts. Past results do not guarantee future performance.</p></footer>
 </main>
@@ -414,7 +428,7 @@ function cl(n){return n>0?"win":n<0?"loss":""}
 
 /* ---------- form ---------- */
 function normT(v){v=String(v||"").trim();if(!v)return"";var m=v.match(/^(\d{1,2})[:.]?(\d{2})$/);if(!m)return null;var h=+m[1],n=+m[2];if(h>23||n>59)return null;return("0"+h).slice(-2)+":"+m[2]}
-document.addEventListener("input",function(e){var el=e.target;if(!el.classList||!el.classList.contains("tin"))return;var d=el.value.replace(/\D/g,"").slice(0,4);el.value=d.length>2?d.slice(0,2)+":"+d.slice(2):d});
+document.addEventListener("input",function(e){var el=e.target;if(!el.classList||!el.classList.contains("tin"))return;var v=el.value.replace(/[^\d:.]/g,"").slice(0,5);if(v!==el.value)el.value=v});
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 var editId=null;
 function startEdit(id){var t=S.trades.filter(function(x){return String(x.id)===id})[0];if(!t)return;editId=t.id;var f=$("f");
@@ -469,7 +483,7 @@ $("f").addEventListener("submit",function(e){e.preventDefault();var f=e.target;
  if(!F.acc.length){say("Pick at least one trading account.");return}
  if(F.out==="Win"&&!(+f.rr.value>0)){say("Enter the RR for a winning trade.");return}
  var te=normT(f.en.value),tx=normT(f.ex.value);if(te===null||tx===null){say("Enter times in 24-hour format, e.g. 16:30.");return}
- var hl=f.hlink.value.trim(),ll=f.llink.value.trim();if((hl&&!safeUrl(hl))||(ll&&!safeUrl(ll))){say("Enter screenshot links that start with https://");return}
+ var hl=f.hlink.value.trim(),ll=f.llink.value.trim();if((hl&&!safeUrl(hl))||(ll&&!safeUrl(ll))){say("Enter screenshot links that start with http:// or https://");return}
  var t={id:newId(),n:Date.now(),date:f.date.value,pair:f.pair.value,pos:F.pos,acc:F.acc.slice(),strat:f.strat.value,rr:f.rr.value===""?0:+f.rr.value,en:te,ex:tx,out:F.out,held:"",setup:f.setup.value.trim(),rem:f.rem.value.trim(),conf:F.conf.slice(),htf:f.htf.value.trim(),ltf:f.ltf.value.trim(),model:f.model.value,hlink:safeUrl(hl),llink:safeUrl(ll),plan:F.plan,mist:F.mist.slice(),grade:F.grade,mood:F.mood.slice(),chk:F.chk.slice(),chkn:(S.play[f.strat.value]||[]).length,peak:f.peak.value===""?"":+f.peak.value};
  t.held=held(t.en,t.ex);
  if(editId){var ix=-1;S.trades.forEach(function(x,i){if(x.id===editId)ix=i});if(ix>-1){t.id=editId;t.n=S.trades[ix].n;if(S.trades[ix].hshot)t.hshot=S.trades[ix].hshot;if(S.trades[ix].shot)t.shot=S.trades[ix].shot;if(S.trades[ix].rev)t.rev=S.trades[ix].rev;["pk","pf","pw","pd","pa","pr","pg","pt","ps"].forEach(function(k){if(S.trades[ix][k]!=null)t[k]=S.trades[ix][k]});S.trades[ix]=t}else S.trades.push(t);save();stopEdit();closeDrawer();toast("Trade updated");render();return}
@@ -484,7 +498,6 @@ function table(el,rows,first,withStreak){
 function group(list,fn){var m={},o=[];list.forEach(function(t){fn(t).forEach(function(k){if(!m[k]){m[k]=[];o.push(k)}m[k].push(t)})});return o.map(function(k){return[k,stats(m[k])]})}
 
 var NVIDS=[],NVCUR="";
-function hasStory(t){return!!(t.htf||t.ltf||t.hshot||t.shot||t.hlink||t.llink)}
 function storyCell(t,k,ik,lk,cls){var x=t[k],im=shotSrc(t,ik,lk);if(!x&&!im&&!t[lk])return'<td class="'+cls+' nil">\u2013</td>';return'<td class="wrap '+cls+'" data-nv="'+t.id+'" style="cursor:pointer"><div class="sc">'+(im?'<img class="thumb" data-ext src="'+esc(im)+'" alt="">':"")+'<div class="ctx" title="'+esc(x||"")+'">'+(x?esc(x):"Screenshot")+"</div></div></td>"}
 var IC={nv:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',dup:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',ed:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',ln:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
 function ico(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+"</svg>"}
@@ -529,7 +542,10 @@ function render0(){
  var q=($("q").value||"").trim().toLowerCase();
  var sig=VF.acc+"|"+VF.model+"|"+VF.per+"|"+q;if(sig!==LOGSIG){LOGSIG=sig;LOGMAX=40}
  var rows=all.filter(function(t){return!q||[fmtDate(t.date),t.pair,t.pos,t.acc.join(" "),t.strat,(t.conf||[]).join(" "),t.out||"open",t.rem,t.model,t.htf,t.ltf,t.rev,t.pw,t.pd,t.pa].join(" ").toLowerCase().indexOf(q)>-1}).reverse();
- $("none").hidden=all0.length>0;
+ var ne=$("none");
+  if(!all0.length){ne.textContent="No trades yet. Log one above, or import your All Trades tab (File \u2192 Download \u2192 CSV).";ne.hidden=false}
+  else if(!rows.length){ne.textContent="No trades match your search or filters.";ne.hidden=false}
+  else ne.hidden=true;
  var left=Math.max(0,rows.length-LOGMAX);$("moreb").hidden=!left;$("more").textContent="Show "+Math.min(40,left)+" more ("+left+" left)";
 NVIDS=rows.map(function(t){return String(t.id)});$("tb").innerHTML=rows.slice(0,LOGMAX).map(tradeRow).join("")}
 
@@ -538,8 +554,37 @@ NVIDS=rows.map(function(t){return String(t.id)});$("tb").innerHTML=rows.slice(0,
 function parseCSV(s){var rows=[],r=[],c="",q=false;for(var i=0;i<s.length;i++){var ch=s[i];
  if(q){if(ch=='"'){if(s[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&s[i+1]=="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=ch}
  if(c!==""||r.length){r.push(c);rows.push(r)}return rows.filter(function(r){return r.join("").trim()!==""})}
-function iso(v){v=String(v||"").trim();var m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+("0"+m[1]).slice(-2)+"-"+("0"+m[2]).slice(-2)}return/^\d{4}-\d{2}-\d{2}$/.test(v)?v:""}
+function isoDate(v){v=String(v||"").trim();var m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+("0"+m[1]).slice(-2)+"-"+("0"+m[2]).slice(-2)}return/^\d{4}-\d{2}-\d{2}$/.test(v)?v:""}
 function tm(v){var m=String(v||"").match(/^(\d{1,2}):(\d{2})/);return m?("0"+m[1]).slice(-2)+":"+m[2]:""}
+function normOut(v){v=String(v||"").trim().toLowerCase();if(v==="win"||v==="won"||v==="w"||v==="tp")return"Win";if(v==="loss"||v==="lost"||v==="lose"||v==="l"||v==="sl")return"Loss";if(v==="b.e"||v==="be"||v==="b/e"||v==="break even"||v==="break-even"||v==="breakeven")return"B.E";return""}
+function normPos(v){v=String(v||"").trim().toLowerCase();if(v==="sell"||v==="short"||v==="s"||v==="sell short"||v==="short sell")return"Sell";return"Buy"}
+function normPlan(v){v=String(v||"").trim().toLowerCase();if(v==="y"||v==="yes"||v==="followed"||v==="true"||v==="1")return"Y";if(v==="n"||v==="no"||v==="broke"||v==="false"||v==="0")return"N";return""}
+function importCSV(text){
+ text=String(text||"").replace(/^\uFEFF/,"");var rows=parseCSV(text);
+ if(!rows.length){toast("That file isn't a CSV with a header row.","warn");return}
+ var hdr=rows[0].map(function(h){return String(h).trim().toLowerCase()});
+ function find(){for(var i=0;i<arguments.length;i++){var k=String(arguments[i]).toLowerCase();var ix=hdr.indexOf(k);if(ix>-1)return ix}return -1}
+ var cDate=find("date","trade date","open date","entry date","closed date","time"),cPair=find("pair","symbol","ticker","asset","instrument"),cPos=find("position","side","type","direction","buy/sell"),cAcc=find("trading account","account","account name","broker"),cStrat=find("strategy","setup name"),cRR=find("rr","r","r-multiple","rmultiple","r multiple","net r","pnl r","p&l r"),cEn=find("entry time","entry","open time"),cEx=find("exit time","exit","close time","closed time"),cOut=find("outcome","result","win/loss","status"),cSetup=find("chart setup","setup link","setup url","chart link","setup"),cRem=find("remarks","note","notes","comment","comments"),cConf=find("confluences","confluence","tags"),cModel=find("entry model","model"),cHTF=find("htf context","htf","higher timeframe"),cLTF=find("ltf context","ltf","lower timeframe"),cHlink=find("htf screenshot","htf screenshot link","htf link"),cLlink=find("ltf screenshot","ltf screenshot link","ltf link"),cGrade=find("grade","setup grade"),cPeak=find("peak r","peak","mfe"),cPlan=find("followed my plan","plan followed","plan"),cRev=find("review","post-market analysis"),cMood=find("emotions","mood");
+ if(cDate<0){toast("Couldn't find a Date column in that CSV.","warn");return}
+ if(cPair<0){toast("Couldn't find a Pair/Symbol column in that CSV.","warn");return}
+ function cell(r,ix){return ix>-1?String(r[ix]==null?"":r[ix]).trim():""}
+ function splitList(v){return v.split(/\s*[;,]\s*/).map(function(x){return x.trim()}).filter(Boolean)}
+ var added=0,skipped=0,P=S.pairs.slice(),A=S.accs.slice(),ST=S.strats.slice(),C=S.confs.slice(),M=S.models.slice();
+ for(var i=1;i<rows.length;i++){var r=rows[i];
+  var date=isoDate(cell(r,cDate)),pair=cell(r,cPair);
+  if(!date||!pair){skipped++;continue}
+  var acc=splitList(cell(r,cAcc));if(!acc.length)acc=["Imported"];
+  var strat=cell(r,cStrat),model=cell(r,cModel),en=tm(cell(r,cEn)),ex=tm(cell(r,cEx));
+  var rr=parseFloat(cell(r,cRR).replace(/[^\d.\-]/g,""));if(isNaN(rr))rr=0;
+  var conf=splitList(cell(r,cConf)),mood=splitList(cell(r,cMood));
+  var peak=cell(r,cPeak).replace(/[^\d.\-]/g,""),peakV=peak===""?"":(isNaN(parseFloat(peak))?"":parseFloat(peak));
+  var g=cell(r,cGrade).toUpperCase(),grade=(g==="A+"||g==="A"||g==="B"||g==="C")?g:"";
+  var t={id:newId(),n:Date.now()+i,date:date,pair:pair,pos:normPos(cell(r,cPos)),acc:acc,strat:strat,rr:rr,en:en,ex:ex,out:normOut(cell(r,cOut)),held:held(en,ex),setup:cell(r,cSetup),rem:cell(r,cRem),conf:conf,htf:cell(r,cHTF),ltf:cell(r,cLTF),model:model,hlink:safeUrl(cell(r,cHlink)),llink:safeUrl(cell(r,cLlink)),plan:normPlan(cell(r,cPlan)),mist:[],grade:grade,mood:mood,chk:[],chkn:0,peak:peakV,rev:cell(r,cRev)};
+  S.trades.push(t);added++;
+  if(P.indexOf(pair)<0)P.push(pair);acc.forEach(function(a){if(A.indexOf(a)<0)A.push(a)});if(strat&&ST.indexOf(strat)<0)ST.push(strat);conf.forEach(function(c){if(C.indexOf(c)<0)C.push(c)});if(model&&M.indexOf(model)<0)M.push(model);
+ }
+ S.pairs=P;S.accs=A;S.strats=ST;S.confs=C;S.models=M;save();paintForm();render();
+ toast("Imported "+added+" trade"+(added===1?"":"s")+" from CSV"+(skipped?", skipped "+skipped+" row"+(skipped===1?"":"s"):""),"ok")}
 
 $("exp").onclick=function(){var cols=["Day","Date","Pair","Position","Trading Account","Strategy","RR","Entry Time","Exit Time","Outcome","Time Held","Chart Setup","Remarks","Confluences","Entry Model","HTF Context","LTF Context","HTF Screenshot","LTF Screenshot","Review","Grade","Emotions","Playbook followed","Peak R","PMA done","PMA rating","PMA worked","PMA fix tags","PMA commitment"];
  var q=function(v){v=v==null?"":String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -547,7 +592,7 @@ $("exp").onclick=function(){var cols=["Day","Date","Pair","Position","Trading Ac
  saveFile("All Trades "+today()+".csv",csv)};
 
 /* ---------- experience layer ---------- */
-var VF={acc:"All",per:"all",model:"",pg:"summary",from:"",to:""},PS="",EQ=null,CAL=null,editId0=null;try{var pg0=localStorage.getItem("lej.pg");if(pg0)VF.pg=pg0}catch(e){}
+var VF={acc:"All",per:"all",model:"",pg:"summary",from:"",to:""},PS="",EQ=null,CAL=null;try{var pg0=localStorage.getItem("lej.pg");if(pg0)VF.pg=pg0}catch(e){}
 function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function periodStart(){if(VF.per==="custom")return VF.from||"";var d=new Date();if(VF.per==="month")return iso(d).slice(0,8)+"01";if(VF.per==="30"){d.setDate(d.getDate()-29);return iso(d)}if(VF.per==="week"){d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}return""}
 function inScope(t){return(VF.acc==="All"||t.acc.indexOf(VF.acc)>-1)&&(!VF.model||t.model===VF.model)&&(!PS||t.date>=PS)&&(VF.per!=="custom"||!VF.to||t.date<=VF.to)}
@@ -782,7 +827,7 @@ var RT=0;window.addEventListener("resize",function(){clearTimeout(RT);RT=setTime
 var CI=0,CL=[];
 function cmdItems(q){var L=[],go=function(n,l){L.push({t:"Go to "+l,k:"Page",f:function(){VF.pg=n;try{localStorage.setItem("lej.pg",n)}catch(x){}render();window.scrollTo(0,0)}})};
  [["summary","Summary"],["trades","Trades"],["pma","PMA"],["journal","Journal"],["pnl","PnL"],["strategy","Strategy"],["risk","Risk"],["periods","Monthly & yearly"]].forEach(function(p){go(p[0],p[1])});
- L.push({t:"Log a trade",k:"Action",f:function(){if(editId)stopEdit();openDrawer()}},{t:"Start PMA review",k:"Action",f:function(){pmaFirst()}},{t:"Open settings",k:"Action",f:function(){$("setb").click()}},{t:"Switch light or dark mode",k:"Action",f:function(){$("theme").click()}});
+ L.push({t:"Log a trade",k:"Action",f:function(){if(editId)stopEdit();openDrawer()}},{t:"Start PMA review",k:"Action",f:function(){pmaFirst()}},{t:"Install as an app",k:"Action",f:function(){askInstall()}},{t:"Open settings",k:"Action",f:function(){$("setb").click()}},{t:"Switch light or dark mode",k:"Action",f:function(){$("theme").click()}});
  [["all","All time"],["month","This month"],["30","Last 30 days"],["week","This week"]].forEach(function(p){L.push({t:"Period: "+p[1],k:"Filter",f:function(){VF.per=p[0];render()}})});
  L.push({t:"Clear account and model filters",k:"Filter",f:function(){VF.acc="All";VF.model="";render()}});
  S.accs.forEach(function(a){L.push({t:"Account: "+a,k:"Filter",f:function(){VF.acc=a;render()}})});S.models.forEach(function(m){L.push({t:"Entry model: "+m,k:"Filter",f:function(){VF.model=m;render()}})});
@@ -1014,14 +1059,37 @@ $("goalin").onchange=function(){S.goal=Math.max(0,+this.value||0);save();render(
 $("fbexp").onclick=function(){$("exp").click()};
 $("jex").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,trades:S.trades,lists:lists(),days:S.days})],{type:"application/json"}));a.download="Journal backup "+today()+".json";a.click();toast("Backup file created")};
 $("jim").onclick=function(){$("jfile").click()};
+$("cim").onclick=function(){$("cfile").click()};
+$("cfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r=new FileReader();r.onload=function(){try{importCSV(String(r.result||""))}catch(e){toast("That file isn't a readable CSV.","warn")}inp.value=""};r.readAsText(fl)};
 $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),byId={},n=0,u=0,em=function(v){return v===undefined||v===null||v===""||(Array.isArray(v)&&!v.length)},fill=function(l,t){var ch=false;Object.keys(t).forEach(function(f){if(em(l[f])&&!em(t[f])){l[f]=t[f];ch=true}});return ch};
  if(!Array.isArray(o.trades)&&!o.days&&!o.lists)throw new Error("not a backup");
  S.trades.forEach(function(t){byId[String(t.id)]=t});(o.trades||[]).forEach(function(t){if(!t||t.id==null)return;var k=String(t.id),l=byId[k];if(!l){S.trades.push(t);byId[k]=t;n++}else if(fill(l,t))u++});
  Object.keys(o.days||{}).forEach(function(k){if(!S.days[k]){S.days[k]=o.days[k];u++}else if(fill(S.days[k],o.days[k]))u++});
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
+/* ---------- installable app: service worker, install button, offline and update prompts ---------- */
+var BUILD="2026-12-03.1",DP=null,ETAG=null,LATEST=null,LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+function installNote(){var n=$("instn");$("instb").hidden=true;
+ if(ISAPP)n.textContent="You are using the installed app.";
+ else if(DP){n.textContent="Install the journal as an app on this device.";$("instb").hidden=false}
+ else if(IOS)n.textContent="On iPhone or iPad: tap the Share button, then Add to Home Screen.";
+ else if(location.protocol==="file:")n.textContent="Open the hosted web address to install the journal as an app.";
+ else n.textContent="Use your browser menu: Install app (Chrome and Edge), or Add to Home screen (Android)."}
+function askInstall(){if(DP){DP.prompt();DP.userChoice.then(function(){DP=null;installNote()})}else $("setb").click()}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;installNote()});
+window.addEventListener("appinstalled",function(){DP=null;ISAPP=true;installNote();toast("App installed","ok")});
+$("instb").onclick=askInstall;$("ver").textContent="Version "+BUILD;installNote();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&/(\/|index\.html)$/.test(location.pathname))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+function checkUpdate(force){if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;var n=Date.now();if(!force&&n-LASTCK<120000)return;LASTCK=n;
+ fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok?(r.headers.get("etag")||r.headers.get("last-modified")||r.headers.get("content-length")||""):""}).then(function(t){if(!t)return;LATEST=t;if(ETAG===null){ETAG=t;return}if(t!==ETAG)$("upd").hidden=false}).catch(function(){})}
+$("updgo").onclick=function(){location.reload()};$("updx").onclick=function(){$("upd").hidden=true;if(LATEST)ETAG=LATEST};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate(false)});
+setInterval(function(){checkUpdate(true)},900000);
+window.addEventListener("offline",function(){toast("You are offline. Changes save on this device and sync when you reconnect.","warn")});
+window.addEventListener("online",function(){toast("Back online","ok");if(FB.uid)fbDoPush();checkUpdate(true)});
 load();F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";
-var fm=$("f");paintForm();fm.date.value=today();fm.rr.value=S.last.rr;render();initSync();
+var fm=$("f");paintForm();fm.date.value=today();fm.rr.value=S.last.rr;render();initSync();checkUpdate(true);
+(function(){var q=location.search;if(/[?&]new=1/.test(q))setTimeout(function(){if(editId)stopEdit();openDrawer()},350);else if(/[?&]pma=1/.test(q))setTimeout(pmaFirst,350);if(q&&window.history&&history.replaceState)history.replaceState(null,"",location.pathname+location.hash)})();
 })();
 </script>
 </body>
