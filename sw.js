@@ -3,7 +3,7 @@
      and falls back to the saved copy when offline.
    - Icons, fonts and the Firebase libraries are kept for offline use.
    - Trades and sign-in traffic are never touched here. */
-const CACHE = "nm-journal-v1";
+const CACHE = "nm-journal-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
