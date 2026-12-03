@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="NM Journal">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Njenga Markets Journal: a trading journal with analytics, playbooks, daily journal and post-market analysis.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23142337'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23C5A66B'%3ENM%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Njenga Markets Journal</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Google+Sans+Flex:wght@400..700&display=swap">
 <style>
@@ -1068,7 +1068,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-03.1",DP=null,ETAG=null,LATEST=null,LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-03.2",DP=null,ETAG=null,LATEST=null,LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=true;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP){n.textContent="Install the journal as an app on this device.";$("instb").hidden=false}
