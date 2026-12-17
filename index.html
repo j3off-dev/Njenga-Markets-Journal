@@ -515,7 +515,41 @@ service cloud.firestore {
 var KEY="lej.v2",DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 var S={trades:[],pairs:["EURUSD","GBPUSD","USDJPY"],accs:["FTMO 25K","FN 25K","Personal M.A"],strats:["30M B & R","15M OB"],confs:["Liquidity Sweep","BOS","Imbalance","Inducement","OB"],models:[],mistakes:["FOMO entry","Moved stop","Early exit","Oversized","Revenge trade","Broke rules"],goal:0,rules:{},moods:["Calm","Confident","Anxious","FOMO","Frustrated","Bored","Tired"],play:{},days:{},pmaKeep:["Waited for confirmation","Followed my plan","Patient entry","Good stop placement","Managed the trade well","Took profit as planned","Respected my risk"],pmaFix:["Entered too early","Chased price","Moved my stop","Exited too early","Held too long","Ignored higher-timeframe bias","Oversized","Skipped my checklist","Traded outside my window","Revenge trade"],last:{acc:["FTMO 25K","FN 25K"],strat:"30M B & R",rr:2,pair:"EURUSD",pos:"Buy"}};
 var F={pos:"Buy",out:"",plan:"",grade:"",acc:[],conf:[],mist:[],mood:[],chk:[]},$=function(i){return document.getElementById(i)};
-function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(S,j)}catch(e){}}
+var SV=2;
+function asStr(v){return v==null?"":String(v)}
+function asNum(v,d){var x=typeof v==="number"?v:parseFloat(v);return isFinite(x)?x:d}
+function asList(v){var a=Array.isArray(v)?v:(typeof v==="string"?v.split(/[;,]/):[]);return a.filter(function(x){return x!=null&&String(x).trim()!==""}).map(function(x){return String(x).trim()}).filter(function(x,i,z){return z.indexOf(x)===i})}
+function normTrade(t){
+ if(!t||typeof t!=="object"||Array.isArray(t))return null;
+ var o=Object.assign({},t);
+ o.id=asStr(t.id)||newId();o.date=asStr(t.date);o.pair=asStr(t.pair);o.pos=t.pos==="Sell"?"Sell":"Buy";
+ ["acc","conf","mist","mood","chk","pk","pf"].forEach(function(k){o[k]=asList(t[k])});
+ o.rr=asNum(t.rr,0);
+ o.res=(t.res===""||t.res==null)?"":asNum(t.res,"");
+ o.peak=(t.peak===""||t.peak==null)?"":asNum(t.peak,"");
+ o.en=asStr(t.en);o.ex=asStr(t.ex);o.held=asStr(t.held);
+ o.out=["Win","Loss","B.E"].indexOf(t.out)>-1?t.out:"";
+ o.plan=["Y","N"].indexOf(t.plan)>-1?t.plan:"";
+ o.chkn=Math.max(0,Math.floor(asNum(t.chkn,0))||0);
+ o.pr=Math.max(0,Math.min(5,Math.floor(asNum(t.pr,0))||0));
+ return o;
+}
+function normState(o){
+ if(!o||typeof o!=="object"||Array.isArray(o))return{};
+ var n=Object.assign({},o),seen={};
+ n.trades=(Array.isArray(o.trades)?o.trades:[]).map(normTrade).filter(Boolean);
+ n.trades.forEach(function(t){if(seen[t.id])t.id=newId();seen[t.id]=1});
+ ["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){if(o[k]!==undefined)n[k]=asList(o[k])});
+ if(o.days!==undefined){if(o.days&&typeof o.days==="object"&&!Array.isArray(o.days)){n.days={};Object.keys(o.days).forEach(function(k){var e=o.days[k];if(!e||typeof e!=="object"||Array.isArray(e))return;var q=Object.assign({},e);q.mood=Math.max(0,Math.min(5,Math.floor(asNum(e.mood,0))||0));q.plan=asStr(e.plan);q.rev=asStr(e.rev);q.les=asStr(e.les);n.days[k]=q})}else n.days={}}
+ if(o.play!==undefined){n.play=(o.play&&typeof o.play==="object"&&!Array.isArray(o.play))?o.play:{};Object.keys(n.play).forEach(function(k){n.play[k]=asList(n.play[k])})}
+ if(o.rules!==undefined)n.rules=(o.rules&&typeof o.rules==="object"&&!Array.isArray(o.rules))?o.rules:{};
+ if(o.last!==undefined){n.last=(o.last&&typeof o.last==="object")?Object.assign({},o.last):{};n.last.acc=asList(n.last.acc)}
+ if(o.goal!==undefined)n.goal=asNum(o.goal,0);
+ if(o.bk!==undefined)n.bk=asStr(o.bk);
+ n.v=SV;
+ return n;
+}
+function load(){try{var raw=localStorage.getItem(KEY)||"null",j=JSON.parse(raw);if(!j||typeof j!=="object")return;var ver=Math.floor(asNum(j.v,1)),n=normState(j);if(ver<SV||n.trades.length!==((j.trades&&j.trades.length)||0)||Object.keys(n.days||{}).length!==Object.keys((j.days&&typeof j.days==="object")?j.days:{}).length){try{localStorage.setItem(KEY+".bak",raw)}catch(e){}}S=Object.assign(S,n);if(ver<SV){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){try{var rr=localStorage.getItem(KEY);if(rr)localStorage.setItem(KEY+".bak",rr)}catch(x){}}}
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function say(t){toast(t,/^(Pick|Enter)/.test(t)?"warn":"ok")}
@@ -1173,18 +1207,29 @@ function fbReconnect(){if(!FB.cfg||location.protocol==="file:"){$("setb").click(
  var go=function(){fbStart(u)};
  if(FB.db&&FB.db.disableNetwork){FB.db.disableNetwork().catch(function(){}).then(function(){return FB.db.enableNetwork()}).catch(function(){}).then(go,go)}
  else go()}
-function fbDays(snap,rest){if(FB.mode==="rest"&&!rest)return;if(snap.metadata.fromCache&&!FB.dready)return;var m={},first=!FB.dready;FB.pushedD={};snap.docs.forEach(function(d){var x=d.data()||{};m[d.id]=x;FB.pushedD[d.id]=JSON.stringify(x)});if(FB.unionD){Object.keys(S.days||{}).forEach(function(k){if(!m[k])m[k]=S.days[k]});FB.unionD=false}S.days=m;FB.dready=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();if(first)fbPush()}
+function jcan(v){if(v===null||v===undefined)return"null";if(typeof v!=="object")return JSON.stringify(v);if(Array.isArray(v))return"["+v.map(jcan).join(",")+"]";return"{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+jcan(v[k])}).join(",")+"}"}
+function sameJson(a,b){try{return jcan(a)===jcan(JSON.parse(b))}catch(e){return false}}
+function fbDays(snap,rest){if(FB.mode==="rest"&&!rest)return;if(snap.metadata.fromCache&&!FB.dready)return;var m={},first=!FB.dready,oldP=FB.pushedD,kept=0;FB.pushedD={};snap.docs.forEach(function(d){var x=d.data()||{};m[d.id]=x;FB.pushedD[d.id]=JSON.stringify(x)});
+ if(FB.unionD){Object.keys(S.days||{}).forEach(function(k){if(!m[k])m[k]=S.days[k]});FB.unionD=false}
+ Object.keys(S.days||{}).forEach(function(k){var l=S.days[k];if(m[k]!==undefined){if(oldP[k]!==undefined&&!sameJson(l,oldP[k])){m[k]=l;kept++}}else if(oldP[k]===undefined){m[k]=l;kept++}});
+ S.days=m;FB.dready=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();if(first||kept)fbPush()}
 function fbTrades(snap,rest){if(FB.mode==="rest"&&!rest)return;
  if(snap.metadata.fromCache&&!FB.ready){FB.cacheSeen=true;return}
- var rt=[],ids={},first=!FB.ready;FB.pushed={};
+ var rt=[],ids={},first=!FB.ready,oldP=FB.pushed,kept=0;FB.pushed={};
  snap.docs.forEach(function(d){var x=d.data()||{};if(x.id==null)x.id=d.id;var k=String(x.id);ids[k]=1;FB.pushed[k]=JSON.stringify(x);rt.push(x)});
  if(FB.unionT){S.trades.forEach(function(t){if(!ids[String(t.id)])rt.push(t)});FB.unionT=false;try{localStorage.setItem(FB.lk,"1")}catch(e){}}
+ var byId={};rt.forEach(function(t){byId[String(t.id)]=t});
+ S.trades.forEach(function(t){var k=String(t.id),l=byId[k];
+  if(l!==undefined){if(oldP[k]!==undefined&&!sameJson(t,oldP[k])){byId[k]=t;kept++}}
+  else if(oldP[k]===undefined){byId[k]=t;kept++}
+ });
+ rt=Object.keys(byId).map(function(k){return byId[k]});
  S.trades=rt;
  S.trades.forEach(function(t){if(S.pairs.indexOf(t.pair)<0)S.pairs.push(t.pair);if(t.model&&S.models.indexOf(t.model)<0)S.models.push(t.model);if(t.strat&&S.strats.indexOf(t.strat)<0)S.strats.push(t.strat);(t.acc||[]).forEach(function(a){if(S.accs.indexOf(a)<0)S.accs.push(a)});(t.conf||[]).forEach(function(c){if(S.confs.indexOf(c)<0)S.confs.push(c)})});
  FB.ready=true;FB.err="";FB.errMsg="";FB.phase=rest?"rest":"ready";
  if(rest||!snap.metadata.fromCache){if(!FORCE_REST||rest){clearTimeout(fbWatch);clearTimeout(FB.pullTm);clearTimeout(FB.retryTm);FB.pullTm=FB.retryTm=null}}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- paintForm();render();if(snap.metadata.hasPendingWrites)setSync("Syncing\u2026");else markSync();if(first)fbPush()}
+ paintForm();render();if(snap.metadata.hasPendingWrites)setSync("Syncing\u2026");else markSync();if(first||kept)fbPush();if(kept)toast(kept+" local trade"+(kept===1?"":"s")+" not found in the cloud: kept and re-sent.","ok")}
 function fbSettings(d,rest){if(FB.mode==="rest"&&!rest)return;if(d.metadata&&d.metadata.fromCache&&!FB.sready)return;var first=!FB.sready,rs=null;FB.sj=d.exists?(d.data().j||""):"";if(FB.sj){try{rs=JSON.parse(FB.sj)}catch(e){}}
  if(rs){["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){var a=rs[k]?rs[k].slice():(S[k]||[]).slice();if(FB.unionS)(S[k]||[]).forEach(function(v){if(a.indexOf(v)<0)a.push(v)});S[k]=a});if(rs.bk&&(!S.bk||rs.bk>S.bk))S.bk=rs.bk;if(rs.goal!=null)S.goal=rs.goal;if(rs.rules)S.rules=rs.rules;if(rs.play)S.play=rs.play}
  FB.unionS=false;FB.sready=true;FB.err="";FB.errMsg="";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paintForm();render();if(first)fbPush()}
@@ -1308,18 +1353,18 @@ $("fbrec").onclick=fbReconnect;
 $("fbdiag").onclick=function(){var d={version:BUILD,standalone:ISAPP,online:navigator.onLine,project:FB.cfg&&FB.cfg.projectId||"",authDomain:FB.cfg&&FB.cfg.authDomain||"",signedIn:!!FB.uid,email:FB.email,uid:FB.uid?FB.uid.slice(0,10)+"…":"",mode:FB.mode,phase:FB.phase,transport:FB.opts,ready:FB.ready,sready:FB.sready,dready:FB.dready,error:FB.err,errorMsg:FB.errMsg,trades:S.trades.length,lastSync:(function(){try{var x=+localStorage.getItem("lej.lastsync");return x?new Date(x).toISOString():""}catch(e){return""}})(),ua:navigator.userAgent.slice(0,140)};var t=JSON.stringify(d);var done=function(){toast("Diagnostics copied","ok")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});else fallbackCopy(t,done)};
 function fallbackCopy(t,done){try{var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-999px;top:0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);done()}catch(e){toast("Couldn't copy. Tap Sync now to retry.","warn")}}
 $("fbclear").onclick=function(){try{localStorage.removeItem("lej.fbcfg")}catch(e){}location.reload()};
-function exportJson(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,trades:S.trades,lists:lists(),days:S.days})],{type:"application/json"}));a.download="Journal backup "+today()+".json";a.click();bkSet(today());toast("Backup file created")}$("jex").onclick=exportJson;
+function exportJson(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:SV,trades:S.trades,lists:lists(),days:S.days})],{type:"application/json"}));a.download="Journal backup "+today()+".json";a.click();bkSet(today());toast("Backup file created")}$("jex").onclick=exportJson;
 $("jim").onclick=function(){$("jfile").click()};
 $("cim").onclick=function(){$("cfile").click()};
 $("cfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r=new FileReader();r.onload=function(){try{importCSV(String(r.result||""))}catch(e){toast("That file isn't a readable CSV.","warn")}inp.value=""};r.readAsText(fl)};
 $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),byId={},n=0,u=0,em=function(v){return v===undefined||v===null||v===""||(Array.isArray(v)&&!v.length)},fill=function(l,t){var ch=false;Object.keys(t).forEach(function(f){if(em(l[f])&&!em(t[f])){l[f]=t[f];ch=true}});return ch};
- if(!Array.isArray(o.trades)&&!o.days&&!o.lists)throw new Error("not a backup");var by0={};S.trades.forEach(function(t){by0[String(t.id)]=t});var pn=0,pu=0,dn=0,du=0,empt=function(v){return v===undefined||v===null||v===""||(Array.isArray(v)&&!v.length)},needs=function(l,t){return Object.keys(t).some(function(f){return empt(l[f])&&!empt(t[f])})};(o.trades||[]).forEach(function(t){if(!t||t.id==null)return;var l=by0[String(t.id)];if(!l)pn++;else if(needs(l,t))pu++});Object.keys(o.days||{}).forEach(function(k){if(!S.days[k])dn++;else if(needs(S.days[k],o.days[k]))du++});if(!confirm("Import this backup?\n\n"+pn+" new trade"+(pn===1?"":"s")+", "+pu+" trade"+(pu===1?"":"s")+" with missing details filled, "+dn+" new journal day"+(dn===1?"":"s")+", "+du+" day update"+(du===1?"":"s")+".\n\nNothing is deleted or overwritten.")){inp.value="";return}if(confirm("Save a backup of the current journal first?"))exportJson();
+ if(!Array.isArray(o.trades)&&!o.days&&!o.lists)throw new Error("not a backup");if(o.v!=null&&Math.floor(asNum(o.v,1))>SV)toast("That backup came from a newer version. Importing what this version understands.","warn");if(Array.isArray(o.trades))o.trades=o.trades.map(normTrade).filter(Boolean);if(o.days)o.days=normState({days:o.days}).days;var by0={};S.trades.forEach(function(t){by0[String(t.id)]=t});var pn=0,pu=0,dn=0,du=0,empt=function(v){return v===undefined||v===null||v===""||(Array.isArray(v)&&!v.length)},needs=function(l,t){return Object.keys(t).some(function(f){return empt(l[f])&&!empt(t[f])})};(o.trades||[]).forEach(function(t){if(!t||t.id==null)return;var l=by0[String(t.id)];if(!l)pn++;else if(needs(l,t))pu++});Object.keys(o.days||{}).forEach(function(k){if(!S.days[k])dn++;else if(needs(S.days[k],o.days[k]))du++});if(!confirm("Import this backup?\n\n"+pn+" new trade"+(pn===1?"":"s")+", "+pu+" trade"+(pu===1?"":"s")+" with missing details filled, "+dn+" new journal day"+(dn===1?"":"s")+", "+du+" day update"+(du===1?"":"s")+".\n\nNothing is deleted or overwritten.")){inp.value="";return}if(confirm("Save a backup of the current journal first?"))exportJson();
  S.trades.forEach(function(t){byId[String(t.id)]=t});(o.trades||[]).forEach(function(t){if(!t||t.id==null)return;var k=String(t.id),l=byId[k];if(!l){S.trades.push(t);byId[k]=t;n++}else if(fill(l,t))u++});
  Object.keys(o.days||{}).forEach(function(k){if(!S.days[k]){S.days[k]=o.days[k];u++}else if(fill(S.days[k],o.days[k]))u++});
- var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
+ var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.14",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.15",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
