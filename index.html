@@ -414,6 +414,7 @@ service cloud.firestore {
 <p class="note" id="instn" style="margin:0 0 8px"></p>
 <button type="button" class="mini go" id="instb" hidden>Install app</button>
 <p class="note" id="ver" style="margin:18px 0 0"></p>
+<div class="tools" style="margin-top:8px"><button type="button" class="mini" id="updchk">Check for updates</button></div>
 </div></div><button type="button" class="fab" id="fab" aria-label="Log a trade">+</button><div class="toasts" id="toasts" aria-live="polite"></div>
 <footer><div class="motto"><i></i><span>PATIENCE. DISCIPLINE. CONSISTENCY.</span><i></i></div><p>Personal journal records, including prop firm evaluation accounts. Past results do not guarantee future performance.</p></footer>
 </main>
@@ -1097,7 +1098,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-03.2",DP=null,ETAG=null,LATEST=null,LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.1",DP=null,ETAG=null,LATEST=null,LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=true;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP){n.textContent="Install the journal as an app on this device.";$("instb").hidden=false}
@@ -1109,8 +1110,19 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=
 window.addEventListener("appinstalled",function(){DP=null;ISAPP=true;installNote();toast("App installed","ok")});
 $("instb").onclick=askInstall;$("ver").textContent="Version "+BUILD;installNote();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&/(\/|index\.html)$/.test(location.pathname))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+function probeUpdate(){return fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok?(r.headers.get("etag")||r.headers.get("last-modified")||r.headers.get("content-length")||""):""}).catch(function(){return""})}
 function checkUpdate(force){if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;var n=Date.now();if(!force&&n-LASTCK<120000)return;LASTCK=n;
- fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok?(r.headers.get("etag")||r.headers.get("last-modified")||r.headers.get("content-length")||""):""}).then(function(t){if(!t)return;LATEST=t;if(ETAG===null){ETAG=t;return}if(t!==ETAG)$("upd").hidden=false}).catch(function(){})}
+ probeUpdate().then(function(t){if(!t)return;LATEST=t;if(ETAG===null){ETAG=t;return}if(t!==ETAG)$("upd").hidden=false})}
+function updBtn(){var b=$("updchk");if(b.getAttribute("data-ready")){location.reload();return}
+ if(!/^https?:$/.test(location.protocol)){toast("Open the hosted web address to get updates.","warn");return}
+ if(!navigator.onLine){toast("You are offline. Try again when you have a connection.","warn");return}
+ b.disabled=true;b.textContent="Checking\u2026";
+ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
+ probeUpdate().then(function(t){b.disabled=false;b.textContent="Check for updates";if(!t){toast("Couldn't check for updates.","warn");return}LATEST=t;
+  if(ETAG===null){ETAG=t;toast("You're on the latest version.","ok");return}
+  if(t!==ETAG){b.textContent="Update now";b.setAttribute("data-ready","1");$("upd").hidden=false;toast("Update available.","ok")}
+  else toast("You're on the latest version.","ok")})}
+$("updchk").onclick=updBtn;
 $("updgo").onclick=function(){location.reload()};$("updx").onclick=function(){$("upd").hidden=true;if(LATEST)ETAG=LATEST};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate(false)});
 setInterval(function(){checkUpdate(true)},900000);
