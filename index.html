@@ -171,10 +171,6 @@ header .tools button svg{width:18px;height:18px;display:block}header .tools #cmd
 
 /* round 2 */
 .nvc .empty{text-align:left;padding:2px 0;color:var(--mute)}.nvc textarea{width:100%}.nvfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}.nvfoot button:disabled{opacity:.4;cursor:default}
-.propg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.pcard{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}.pcard .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.meter{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:12px;color:var(--mute)}.mbar{height:8px;border-radius:4px;background:var(--field);overflow:hidden;margin-top:3px}.mbar i{display:block;height:100%;border-radius:4px}
-.rrow{display:grid;grid-template-columns:1.1fr repeat(4,1fr);gap:8px;align-items:end;margin-bottom:10px}.rrow b{padding-bottom:9px}
-@media(max-width:700px){table.st th:nth-child(3),table.st td:nth-child(3),table.st th:nth-child(4),table.st td:nth-child(4),table.st th:nth-child(5),table.st td:nth-child(5){display:none}.rrow{grid-template-columns:1fr 1fr}.rrow b{grid-column:1/-1;padding-bottom:0}}
 
 /* round 3 */
 .gr{font-size:11px;font-weight:700;padding:0 6px;border-radius:5px;border:1px solid var(--line);margin-left:4px;vertical-align:1px}
@@ -278,9 +274,7 @@ table.st th,table.st td{padding-left:7px;padding-right:7px}table.st{font-size:13
 
 <section class="pg" data-pg="summary">
 <section class="kpis zk" id="kpis"></section>
-<section class="panel" id="goalp" hidden></section>
 <section class="panel" id="pmaw" hidden></section>
-<section class="panel" id="propp" hidden><h2>Prop accounts</h2><div class="propg" id="prop"></div><p class="note" style="margin-bottom:0">Closed trades only. Limits are static, measured from the starting balance. Trailing drawdown is not modelled.</p></section>
 <section class="cols3">
   <div class="panel"><h2>Journal score</h2><div id="score"></div></div>
   <div class="panel"><h2>Daily cumulative PnL</h2><div id="dcum"></div></div>
@@ -394,13 +388,6 @@ table.st th,table.st td{padding-left:7px;padding-right:7px}table.st{font-size:13
 <div class="lb nv" id="st" hidden><div class="panel nvc" id="stc">
 <button type="button" class="x dclose" id="stx" aria-label="Close">✕</button>
 <h2>Settings</h2>
-<details class="setsec" open><summary>Goals</summary>
-<label style="max-width:260px">Monthly target (R)<input id="goalin" type="number" step="any" min="0" placeholder="e.g. 10"></label>
-</details>
-<details class="setsec"><summary>Prop firm rules</summary>
-<p class="note" style="margin:0 0 8px">Say what 1R is as a % of the account, then your firm's limits. Leave an account blank to skip it.</p>
-<div id="rules"></div>
-</details>
 <details class="setsec"><summary>Playbooks</summary>
 <p class="note" style="margin:0 0 8px">Rules to tick on each trade, one per line, per strategy.</p>
 <div id="play"></div>
@@ -429,12 +416,9 @@ service cloud.firestore {
 <p class="note">Google sign-in only works when the journal is opened from a web address, not from a file on your computer. Each trade is stored as its own small document under your account, and only you can read it.</p>
 </details>
 </details>
-<details class="setsec"><summary>Install as an app</summary>
-<p class="note" id="instn" style="margin:0 0 8px"></p>
-<button type="button" class="mini go" id="instb" hidden>Install app</button>
-</details>
 <p class="note" id="ver" style="margin:18px 0 0"></p>
-<div class="tools" style="margin-top:8px"><button type="button" class="mini" id="updchk">Check for updates</button></div>
+<div class="tools" style="margin-top:8px"><button type="button" class="mini go" id="instb" hidden>Install app</button><button type="button" class="mini" id="updchk">Check for updates</button></div>
+<p class="note" id="instn" style="margin:8px 0 0"></p>
 </div></div><button type="button" class="fab" id="fab" aria-label="Log a trade">+</button><div class="toasts" id="toasts" aria-live="polite"></div>
 <footer><div class="motto"><i></i><span>PATIENCE. DISCIPLINE. CONSISTENCY.</span><i></i></div><p>Personal journal records, including prop firm evaluation accounts. Past results do not guarantee future performance.</p></footer>
 </main>
@@ -706,22 +690,11 @@ function drawSummary(all,done){LASTSUM=[all,done];SUMW=$("dcum").clientWidth;
  var cw=$("dcum").clientWidth||360,ch=Math.max(190,Math.min(310,Math.round(cw*.85)));
  $("dcum").innerHTML=days.length<2?'<div class="empty">Trade on two or more days to see this chart.</div>':lineSvg(days,cv,cw,ch,36);
  $("dnet").innerHTML=!days.length?'<div class="empty">No closed trades yet.</div>':barSvg(nd,nd.map(function(d){return r2(dayR[d])}),cw,ch,36);
- // goal
- var gm=today().slice(0,7),gr=0;S.trades.forEach(function(t){if(t.out&&t.date.slice(0,7)===gm&&(VF.acc==="All"||t.acc.indexOf(VF.acc)>-1)&&(!VF.model||t.model===VF.model))gr+=rOf(t)});gr=r2(gr);
- var gp=$("goalp");if(S.goal>0){var pc=Math.max(0,Math.min(100,gr/S.goal*100));gp.hidden=false;gp.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+MON[+gm.slice(5,7)-1]+' target</b><span class="'+cl(gr)+'">'+sg(gr)+" R of "+S.goal+" R \u00B7 "+(gr>=S.goal?"target reached":Math.round(pc)+"%")+'</span></div><div class="bar2" style="height:10px" aria-hidden="true"><i style="width:'+pc.toFixed(0)+'%;background:var(--'+(gr>=S.goal?"win":"gi")+')"></i></div>'}else gp.hidden=true;
  // recent
  var rc=all.slice(-8).reverse();
  $("recent").innerHTML=rc.length?rc.map(function(t){var oc=rTxt(t);return'<button type="button" class="rec" '+"data-nv"+'="'+t.id+'"><span style="width:62px;color:var(--mute)">'+fmtDate(t.date)+"</span><b>"+esc(t.pair)+"</b><span>"+t.pos+"</span>"+(t.model?'<span class="tag">'+esc(t.model)+"</span>":"")+'<span class="grow"></span><b class="'+(t.out==="Win"?"win":t.out==="Loss"?"loss":"be")+'">'+oc+"</b></button>"}).join("")+'<div style="margin-top:10px"><button type="button" class="mini" data-goto="trades">View all trades</button></div>':'<div class="empty">No trades yet.</div>'}
 $("recent").addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("[data-nv]");if(c)openNv(c.getAttribute("data-nv"))});
 document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-goto]");if(!g)return;VF.pg=g.getAttribute("data-goto");try{localStorage.setItem("lej.pg",VF.pg)}catch(x){}showPg();window.scrollTo(0,0)});
-function drawProp(){var el=$("prop"),h="",td=today();
- S.accs.forEach(function(a){var r=(S.rules&&S.rules[a])||{};if(!(r.risk>0)||!(r.target>0||r.daily>0||r.maxloss>0))return;
-  var cum=0,day=0,n=0;S.trades.forEach(function(t){if(!t.out||(t.acc||[]).indexOf(a)<0)return;var q=rOf(t)*r.risk;cum+=q;n++;if(t.date===td)day+=q});cum=r2(cum);day=r2(day);
-  var mt=function(lb,used,lim,good){var pc=Math.max(0,Math.min(100,used/lim*100)),c=good?"win":pc>=80?"loss":pc>=50?"be":"win";return'<div class="meter"><span>'+lb+"</span><span>"+(good?sg(r2(used))+"% of "+lim+"%":r2(used).toFixed(2)+"% of "+lim+"% used")+'</span></div><div class="mbar"><i style="width:'+pc.toFixed(0)+"%;background:var(--"+c+')"></i></div>'};
-  h+='<div class="pcard"><div class="top"><b>'+esc(a)+'</b><b class="'+cl(cum)+'">'+sg(cum)+'%</b></div><small style="color:var(--mute)">'+n+" closed trade"+(n===1?"":"s")+" \u00B7 today "+sg(day)+"%</small>"+(r.target>0?mt("Profit target",Math.max(0,cum),r.target,true):"")+(r.daily>0?mt("Daily loss",Math.max(0,-day),r.daily):"")+(r.maxloss>0?mt("Max loss",Math.max(0,-cum),r.maxloss):"")+"</div>"});
- el.innerHTML=h;$("propp").hidden=!h}
-function paintRules(){$("rules").innerHTML=S.accs.map(function(a){var r=(S.rules&&S.rules[a])||{},f=function(k,lb){return'<label>'+lb+'<input type="number" step="any" min="0" data-acc="'+esc(a)+'" data-rule="'+k+'" value="'+(r[k]||"")+'"></label>'};return'<div class="rrow"><b>'+esc(a)+"</b>"+f("risk","1R = % of account")+f("target","Profit target %")+f("daily","Daily loss limit %")+f("maxloss","Max loss limit %")+"</div>"}).join("")||'<p class="note">Add an account first, under "Manage pairs, accounts and strategies".</p>'}
-$("rules").addEventListener("change",function(e){var i=e.target;if(!i.hasAttribute||!i.hasAttribute("data-rule"))return;var a=i.getAttribute("data-acc");S.rules=S.rules||{};S.rules[a]=S.rules[a]||{};S.rules[a][i.getAttribute("data-rule")]=Math.max(0,+i.value||0);save();render()});
 /* dialogs: roles, focus in and out, Tab trap */
 (function(){var ids=["nv","pma","st","cmd","lb","drawer"],lab={nv:"Trade narrative",pma:"Post-Market Analysis",st:"Settings",cmd:"Command palette",lb:"Screenshot",drawer:"Log a trade"},saved={};
  function keep(el){var o={el:el,sel:""};if(el&&el.getAttribute){["data-pma","data-nv","data-edit","data-dup","data-jday","data-del"].forEach(function(a){if(!o.sel&&el.hasAttribute(a))o.sel="["+a+'="'+el.getAttribute(a)+'"]'});if(!o.sel&&el.id)o.sel="#"+el.id}return o}
@@ -900,7 +873,7 @@ $("f").addEventListener("keydown",function(e){
  var k=e.key.toLowerCase();
  if(k==="w"||k==="l"||k==="b"){F.out=k==="w"?"Win":k==="l"?"Loss":"B.E";paintForm();saveDraft();e.preventDefault()}
 });
-function render(){render0();extras();fillModels();var al=sorted().filter(inScope),dn=al.filter(function(t){return t.out});drawSummary(al,dn);drawRisk(dn);drawRR(dn);drawDiscipline(dn);drawQuality(dn);drawExit(dn);drawLeak(dn);drawHeat(dn);drawJournal();drawProp();drawPma();showPg()}
+function render(){render0();extras();fillModels();var al=sorted().filter(inScope),dn=al.filter(function(t){return t.out});drawSummary(al,dn);drawRisk(dn);drawRR(dn);drawDiscipline(dn);drawQuality(dn);drawExit(dn);drawLeak(dn);drawHeat(dn);drawJournal();drawPma();showPg()}
 function toast(m,kind,undo){var el=document.createElement("div");el.className="toast "+(kind||"ok");var sp=document.createElement("span");sp.textContent=m;el.appendChild(sp);
  if(undo){var b=document.createElement("button");b.type="button";b.textContent="Undo";b.onclick=function(){undo();el.remove()};el.appendChild(b)}
  $("toasts").appendChild(el);setTimeout(function(){el.remove()},undo?7000:3800)}
@@ -1124,14 +1097,13 @@ function fbDoPush(){if(!FB.uid||!FB.ready)return;FB.pt=null;var base="users/"+FB
  items.forEach(function(it){if(it.t==="s")mp(it)[it.k]=it.j;else delete mp(it)[it.k]});if(ps)FB.sj=sj;
  Promise.all(all).then(function(){setSync("Synced")},function(e){items.forEach(function(it){if(it.t==="s")delete mp(it)[it.k];else mp(it)[it.k]="retry"});if(ps)FB.sj=null;fbErr(e)})}
 function parseCfg(t){var o={},re=/["']?([A-Za-z]\w*)["']?\s*:\s*["']([^"']*)["']/g,m;while((m=re.exec(t)))o[m[1]]=m[2];return o}
-$("setb").onclick=function(){paintRules();paintPlay();$("goalin").value=S.goal||"";$("fbcfg").value=FB.cfg?JSON.stringify(FB.cfg,null,1):"";$("st").hidden=false;stState()};
+$("setb").onclick=function(){paintPlay();$("fbcfg").value=FB.cfg?JSON.stringify(FB.cfg,null,1):"";$("st").hidden=false;stState()};
 $("stx").onclick=function(){$("st").hidden=true};
 $("st").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
 $("fbsave").onclick=function(){var o=parseCfg($("fbcfg").value);if(!o.apiKey||!o.projectId||!o.appId){toast("That config is missing apiKey, projectId or appId.","warn");return}if(!o.authDomain)o.authDomain=o.projectId+".firebaseapp.com";try{localStorage.setItem("lej.fbcfg",JSON.stringify(o))}catch(e){}location.reload()};
 $("fbin").onclick=fbSignIn;
 $("fbout").onclick=function(){if(FB.auth)FB.auth.signOut()};
 $("fbclear").onclick=function(){try{localStorage.removeItem("lej.fbcfg")}catch(e){}location.reload()};
-$("goalin").onchange=function(){S.goal=Math.max(0,+this.value||0);save();render()};
 $("fbexp").onclick=function(){$("exp").click()};
 $("jex").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,trades:S.trades,lists:lists(),days:S.days})],{type:"application/json"}));a.download="Journal backup "+today()+".json";a.click();toast("Backup file created")};
 $("jim").onclick=function(){$("jfile").click()};
@@ -1144,14 +1116,14 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.4",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
-function installNote(){var n=$("instn");$("instb").hidden=true;
+var BUILD="2026-12-17.5",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
- else if(DP){n.textContent="Install the journal as an app on this device.";$("instb").hidden=false}
+ else if(DP)n.textContent="Install the journal as an app on this device.";
  else if(IOS)n.textContent="On iPhone or iPad: tap the Share button, then Add to Home Screen.";
  else if(location.protocol==="file:")n.textContent="Open the hosted web address to install the journal as an app.";
  else n.textContent="Use your browser menu: Install app (Chrome and Edge), or Add to Home screen (Android)."}
-function askInstall(){if(DP){DP.prompt();DP.userChoice.then(function(){DP=null;installNote()})}else $("setb").click()}
+function askInstall(){if(DP){DP.prompt();DP.userChoice.then(function(){DP=null;installNote()})}else toast($("instn").textContent,"warn")}
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;installNote()});
 window.addEventListener("appinstalled",function(){DP=null;ISAPP=true;installNote();toast("App installed","ok")});
 $("instb").onclick=askInstall;$("ver").textContent="Version "+BUILD;installNote();
