@@ -221,7 +221,8 @@ input,select,textarea{font-size:var(--fs-body)}
 .kpi b{font-size:var(--fs-stat)}.zk .kpi b{font-size:var(--fs-stat-lg)}.kpi.big b{font-size:var(--fs-stat-xl)}.bigscore{font-size:var(--fs-score)}
 .kpi b,.bigscore{line-height:1}
 .heat td small{font-size:11px}
-@media(max-width:820px){input,select,textarea{font-size:16px}.tabs button{font-size:10px}.cwk,.calg.wk .cd small,.calg.wk .cd b{font-size:11px}}
+@media(max-width:820px){input,select,textarea{font-size:16px}.tabs button{font-size:10px}.cwk,.calg.wk .cd small,.calg.wk .cd b{font-size:11px}
+header .brand{flex:1 1 100%;justify-content:center;gap:12px}header .tools{flex:1 1 100%;justify-content:center}}
 </style>
 </head>
 <body class="booting">
@@ -417,7 +418,7 @@ input,select,textarea{font-size:var(--fs-body)}
 <details class="setsec"><summary>Cloud sync (Firebase)</summary>
 <p class="note" id="fbstate" style="margin:0 0 10px"></p>
 <label>Firebase config<textarea id="fbcfg" rows="7" spellcheck="false" placeholder="apiKey: &quot;…&quot;,&#10;authDomain: &quot;…&quot;,&#10;projectId: &quot;…&quot;,&#10;appId: &quot;…&quot;"></textarea></label>
-<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="exp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="cim">Import CSV</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
+<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbsync">Sync now</button><button type="button" id="fbrec">Reconnect</button><button type="button" id="exp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="cim">Import CSV</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
 <details><summary>Setup steps</summary>
 <ol>
 <li>Go to console.firebase.google.com and create a project (you can turn Analytics off).</li>
@@ -1053,7 +1054,7 @@ $("nv").addEventListener("click",function(e){var t=e.target;if(t===this||t.id===
  if(t.tagName==="IMG"){$("lb").querySelector("img").src=t.src;$("lb").hidden=false;return}
  var b=t.closest("[data-nvedit]");if(b){saveRev();this.hidden=true;startEdit(b.getAttribute("data-nvedit"));return}var d2=t.closest("[data-nvdup]");if(d2){saveRev();this.hidden=true;dupTrade(d2.getAttribute("data-nvdup"))}});
 $("lb").onclick=function(){this.hidden=true};
-$("sync").addEventListener("click",function(){var t=this.textContent;if(/^(Sign in|Saved on this device)/.test(t)){$("setb").click();return}if(/^(Not saved|Sync failed)/.test(t))sync()});
+$("sync").addEventListener("click",function(){var t=this.textContent;if(/^(Sign in|Saved on this device)/.test(t)){$("setb").click();return}if(/^(Connecting|Syncing|Waiting|Offline|Sync slow)/.test(t)){fbReconnect();return}if(/^(Not saved|Sync failed)/.test(t))sync()});
 document.addEventListener("keydown",function(e){var tg=(e.target&&e.target.tagName)||"";
  if(e.key==="Escape"&&!$("cmd").hidden){$("cmd").hidden=true;return}
  if(e.key==="Escape"&&!$("pma").hidden){pmaClose();return}
@@ -1068,7 +1069,7 @@ document.addEventListener("keydown",function(e){var tg=(e.target&&e.target.tagNa
  if(e.key==="n"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(tg)&&$("drawer").hidden){e.preventDefault();if(editId)stopEdit();openDrawer()}});
 
 /* ---------- claude.ai storage (private to you, synced across your devices) ---------- */
-function setSync(t){var p=$("sync");p.textContent=t;p.className="pill "+(/^Saved on this device/.test(t)?"warn":/^(Saved|Synced)/.test(t)?"ok":/^(Saving|Loading|Syncing|Connecting)/.test(t)?"busy":"err")}
+function setSync(t){var p=$("sync");p.textContent=t;p.className="pill "+(/^(Saved on this device|Offline|Sync slow)/.test(t)?"warn":/^(Saved|Synced)/.test(t)?"ok":/^(Saving|Loading|Syncing|Connecting|Waiting)/.test(t)?"busy":"err")}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Browser storage is full, so this change is not saved on this device. Export a backup and remove some screenshots.","warn")}if(FB.uid)fbPush();else{if(!cloudReady)localDirty=true;push()}}
 function sync(){if(FB.uid)fbDoPush();else push()}
 function newId(){return"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -1093,7 +1094,7 @@ function onRemote(snap){
  snap.docs.forEach(function(d){var x=d.data()||{};
   if(d.id==="settings"){synced.s=x.j;try{rs=JSON.parse(x.j)}catch(e){}}
   else if(d.id.charAt(0)==="t"){var l=x.list||[];synced[d.id]=JSON.stringify(l);l.forEach(function(t){rt.push(t)})}});
- var merge=first&&(localDirty||!flag);
+ var merge=first&&(localDirty||!flag||(!rt.length&&S.trades.length));
  if(merge){var ids={};rt.forEach(function(t){ids[t.id]=1});S.trades.forEach(function(t){if(!ids[t.id])rt.push(t)})}
  S.trades=rt;if(rs&&rs.bk&&(!S.bk||rs.bk>S.bk))S.bk=rs.bk;
  ["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){var a=rs&&rs[k]?rs[k].slice():(first?[]:S[k]);if(first)(S[k]||[]).forEach(function(v){if(a.indexOf(v)<0)a.push(v)});S[k]=a});
@@ -1107,15 +1108,18 @@ function initSync0(){setSync("Saved on this device only");
    DB.collection("data/users/"+UID).onSnapshot(onRemote,function(){setSync("Sync unavailable: saved on this device")})})}).catch(function(){setSync("Saved on this device only")})}
 
 /* ---------- Firebase sync (one small document per trade) ---------- */
+var fbWatch=null;
 var FB={cfg:null,db:null,auth:null,uid:null,email:"",ready:false,sready:false,pushed:{},pushedD:{},dready:false,unionD:false,unsubD:null,sj:null,pt:null,unsubT:null,unsubS:null,unionT:false,unionS:false,lk:""};
 try{FB.cfg=JSON.parse(localStorage.getItem("lej.fbcfg")||"null")}catch(e){}
 function docId(k){return String(k).replace(/\//g,"_")}
 function loadScript(src){return new Promise(function(res,rej){var el=document.createElement("script");el.src=src;el.onload=res;el.onerror=function(){rej(new Error("load"))};document.head.appendChild(el)})}
-function stState(){var el=$("fbstate"),m,file=location.protocol==="file:";
+function stState(){var el=$("fbstate"),m,file=location.protocol==="file:",ls=0;
+ try{ls=+localStorage.getItem("lej.lastsync")||0}catch(e){}
  if(file)m="Google sign-in needs the journal opened from a web address. It can't run from a file on your computer.";
  else if(!FB.cfg)m="Not connected. Paste your Firebase config below.";
  else if(!FB.uid)m="Config saved. Sign in to start syncing.";
- else m="Signed in as "+(FB.email||"your Google account")+". Trades sync across your devices.";
+ else m="Signed in as "+(FB.email||"your Google account")+"."+(FB.ready?" Trades sync across your devices.":" Waiting for the database\u2026");
+ if(!file&&FB.cfg&&FB.uid&&ls)m+=" Last sync: "+agoTxt(ls)+".";
  el.textContent=m;$("fbin").hidden=!FB.cfg||!!FB.uid||file;$("fbout").hidden=!FB.uid;$("fbclear").hidden=!FB.cfg}
 function fbErr(e){setSync("Sync failed: saved on this device");if(e&&e.code==="permission-denied")toast("Firestore is refusing access. Check the security rules in Settings.","warn")}
 function fbAuthErr(e){var c=(e&&e.code)||"";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;toast(c==="auth/unauthorized-domain"?"Add this website's address under Authentication, Settings, Authorized domains in Firebase.":"Sign-in failed"+(c?": "+c:""),"warn")}
@@ -1131,10 +1135,12 @@ function fbInit(){
  }).catch(function(){setSync("Sync failed: saved on this device")})}
 function fbOut(){if(FB.unsubT)FB.unsubT();if(FB.unsubS)FB.unsubS();if(FB.unsubD)FB.unsubD();FB.unsubD=null;FB.dready=false;FB.pushedD={};FB.unsubT=FB.unsubS=null;FB.uid=null;FB.email="";FB.ready=FB.sready=false;FB.pushed={};FB.sj=null;setSync("Sign in to sync");stState()}
 function fbStart(u){fbOut();FB.uid=u.uid;FB.email=u.email||"";FB.lk="lej.fblink."+u.uid;var linked=false;try{linked=localStorage.getItem(FB.lk)==="1"}catch(e){}
- FB.unionT=FB.unionS=FB.unionD=!linked;setSync("Syncing\u2026");stState();var base="users/"+u.uid;
+ FB.unionT=FB.unionS=FB.unionD=!linked;setSync("Connecting\u2026");stState();var base="users/"+u.uid;
+ clearTimeout(fbWatch);fbWatch=setTimeout(function(){if(!FB.ready)setSync(navigator.onLine?"Sync slow: saved on this device":"Offline: saved on this device")},15000);
  FB.unsubT=FB.db.collection(base+"/trades").onSnapshot(fbTrades,fbErr);
  FB.unsubS=FB.db.doc(base+"/meta/settings").onSnapshot(fbSettings,fbErr);
  FB.unsubD=FB.db.collection(base+"/days").onSnapshot(fbDays,fbErr)}
+function fbReconnect(){if(!FB.cfg||location.protocol==="file:"){$("setb").click();return}var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;if(u){fbStart(u);toast("Reconnecting\u2026","ok")}else $("setb").click()}
 function fbDays(snap){if(snap.metadata.fromCache&&snap.empty&&!FB.dready)return;var m={},first=!FB.dready;FB.pushedD={};snap.docs.forEach(function(d){var x=d.data()||{};m[d.id]=x;FB.pushedD[d.id]=JSON.stringify(x)});if(FB.unionD){Object.keys(S.days||{}).forEach(function(k){if(!m[k])m[k]=S.days[k]});FB.unionD=false}S.days=m;FB.dready=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();if(first)fbPush()}
 function fbTrades(snap){if(snap.metadata.fromCache&&snap.empty&&!FB.ready)return;
  var rt=[],ids={},first=!FB.ready;FB.pushed={};
@@ -1142,24 +1148,26 @@ function fbTrades(snap){if(snap.metadata.fromCache&&snap.empty&&!FB.ready)return
  if(FB.unionT){S.trades.forEach(function(t){if(!ids[String(t.id)])rt.push(t)});FB.unionT=false;try{localStorage.setItem(FB.lk,"1")}catch(e){}}
  S.trades=rt;
  S.trades.forEach(function(t){if(S.pairs.indexOf(t.pair)<0)S.pairs.push(t.pair);if(t.model&&S.models.indexOf(t.model)<0)S.models.push(t.model);if(t.strat&&S.strats.indexOf(t.strat)<0)S.strats.push(t.strat);(t.acc||[]).forEach(function(a){if(S.accs.indexOf(a)<0)S.accs.push(a)});(t.conf||[]).forEach(function(c){if(S.confs.indexOf(c)<0)S.confs.push(c)})});
- FB.ready=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- paintForm();render();setSync(snap.metadata.hasPendingWrites?"Syncing\u2026":"Synced");if(first)fbPush()}
+ FB.ready=true;clearTimeout(fbWatch);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ paintForm();render();if(snap.metadata.hasPendingWrites)setSync("Syncing\u2026");else markSync();if(first)fbPush()}
 function fbSettings(d){var first=!FB.sready,rs=null;FB.sj=d.exists?(d.data().j||""):"";if(FB.sj){try{rs=JSON.parse(FB.sj)}catch(e){}}
  if(rs){["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){var a=rs[k]?rs[k].slice():(S[k]||[]).slice();if(FB.unionS)(S[k]||[]).forEach(function(v){if(a.indexOf(v)<0)a.push(v)});S[k]=a});if(rs.bk&&(!S.bk||rs.bk>S.bk))S.bk=rs.bk;if(rs.goal!=null)S.goal=rs.goal;if(rs.rules)S.rules=rs.rules;if(rs.play)S.play=rs.play}
  FB.unionS=false;FB.sready=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paintForm();render();if(first)fbPush()}
 function fbPush(){if(!FB.uid||!FB.ready)return;clearTimeout(FB.pt);FB.pt=setTimeout(fbDoPush,300)}
-function fbDoPush(){if(!FB.uid||!FB.ready)return;FB.pt=null;var base="users/"+FB.uid,items=[],cur={};
+function markSync(){try{localStorage.setItem("lej.lastsync",String(Date.now()))}catch(e){}setSync("Synced")}
+function agoTxt(ms){var m=Math.round((Date.now()-ms)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
+function fbDoPush(){if(!FB.uid||!FB.ready)return;FB.pt=null;if(!navigator.onLine){setSync("Offline: will sync when online");return}var base="users/"+FB.uid,items=[],cur={};
  S.trades.forEach(function(t){var k=String(t.id),j=JSON.stringify(t);cur[k]=1;if(FB.pushed[k]!==j)items.push({c:"trades",t:"s",k:k,j:j})});
  Object.keys(FB.pushed).forEach(function(k){if(!cur[k])items.push({c:"trades",t:"d",k:k})});
  if(FB.dready){var dd=S.days||{};Object.keys(dd).forEach(function(k){var j=JSON.stringify(dd[k]);if(FB.pushedD[k]!==j)items.push({c:"days",t:"s",k:k,j:j})});Object.keys(FB.pushedD).forEach(function(k){if(!dd[k])items.push({c:"days",t:"d",k:k})})}
  var sj=JSON.stringify(lists()),ps=FB.sready&&FB.sj!==sj;
- if(!items.length&&!ps)return;
- setSync("Syncing\u2026");var all=[];
+ if(!items.length&&!ps){markSync();return}
+ setSync("Syncing\u2026");var slow=setTimeout(function(){setSync("Waiting to sync\u2026")},10000);var all=[];
  for(var i=0;i<items.length;i+=400){(function(part){var b=FB.db.batch();part.forEach(function(it){var r=FB.db.doc(base+"/"+it.c+"/"+docId(it.k));if(it.t==="s")b.set(r,JSON.parse(it.j));else b.delete(r)});all.push(b.commit())})(items.slice(i,i+400))}
  if(ps)all.push(FB.db.doc(base+"/meta/settings").set({j:sj}));
  var mp=function(it){return it.c==="days"?FB.pushedD:FB.pushed};
  items.forEach(function(it){if(it.t==="s")mp(it)[it.k]=it.j;else delete mp(it)[it.k]});if(ps)FB.sj=sj;
- Promise.all(all).then(function(){setSync("Synced")},function(e){items.forEach(function(it){if(it.t==="s")delete mp(it)[it.k];else mp(it)[it.k]="retry"});if(ps)FB.sj=null;fbErr(e)})}
+ Promise.all(all).then(function(){clearTimeout(slow);markSync()},function(e){clearTimeout(slow);items.forEach(function(it){if(it.t==="s")delete mp(it)[it.k];else mp(it)[it.k]="retry"});if(ps)FB.sj=null;fbErr(e)})}
 function parseCfg(t){var o={},re=/["']?([A-Za-z]\w*)["']?\s*:\s*["']([^"']*)["']/g,m;while((m=re.exec(t)))o[m[1]]=m[2];return o}
 $("setb").onclick=function(){paintPlay();paintStorage();$("fbcfg").value=FB.cfg?JSON.stringify(FB.cfg,null,1):"";$("st").hidden=false;stState()};
 $("stx").onclick=function(){$("st").hidden=true};
@@ -1167,6 +1175,8 @@ $("st").addEventListener("click",function(e){if(e.target===this)this.hidden=true
 $("fbsave").onclick=function(){var o=parseCfg($("fbcfg").value);if(!o.apiKey||!o.projectId||!o.appId){toast("That config is missing apiKey, projectId or appId.","warn");return}if(!o.authDomain)o.authDomain=o.projectId+".firebaseapp.com";try{localStorage.setItem("lej.fbcfg",JSON.stringify(o))}catch(e){}location.reload()};
 $("fbin").onclick=fbSignIn;
 $("fbout").onclick=function(){if(FB.auth)FB.auth.signOut()};
+$("fbsync").onclick=function(){if(!FB.uid){toast("Sign in first.","warn");$("setb").click();return}if(!navigator.onLine){toast("You are offline.","warn");return}if(!FB.ready){fbReconnect();return}fbDoPush()};
+$("fbrec").onclick=fbReconnect;
 $("fbclear").onclick=function(){try{localStorage.removeItem("lej.fbcfg")}catch(e){}location.reload()};
 $("jex").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,trades:S.trades,lists:lists(),days:S.days})],{type:"application/json"}));a.download="Journal backup "+today()+".json";a.click();toast("Backup file created")};
 $("jim").onclick=function(){$("jfile").click()};
@@ -1179,7 +1189,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.8",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.9",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
@@ -1210,8 +1220,8 @@ $("updchk").onclick=updBtn;
 $("updgo").onclick=reloadFresh;$("updx").onclick=function(){$("upd").hidden=true;DISMISSED=LATEST||""};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate(false)});
 setInterval(function(){checkUpdate(true)},900000);setInterval(paintEls,30000);
-window.addEventListener("offline",function(){toast("You are offline. Changes save on this device and sync when you reconnect.","warn")});
-window.addEventListener("online",function(){toast("Back online","ok");if(FB.uid)fbDoPush();checkUpdate(true)});
+window.addEventListener("offline",function(){toast("You are offline. Changes save on this device and sync when you reconnect.","warn");if(FB.uid)setSync("Offline: will sync when online")});
+window.addEventListener("online",function(){toast("Back online","ok");if(FB.uid){setSync("Connecting\u2026");if(FB.ready)fbDoPush();else fbReconnect()}checkUpdate(true)});
 load();F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";
 var fm=$("f");paintForm();fm.date.value=today();fm.rr.value=S.last.rr;render();initSync();checkUpdate(true);
 (function(){var q=location.search;if(!q)return;var p=new URLSearchParams(q);
