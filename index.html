@@ -222,7 +222,12 @@ input,select,textarea{font-size:var(--fs-body)}
 .kpi b,.bigscore{line-height:1}
 .heat td small{font-size:11px}
 @media(max-width:820px){input,select,textarea{font-size:16px}.tabs button{font-size:10px}.cwk,.calg.wk .cd small,.calg.wk .cd b{font-size:11px}
-header .brand{flex:1 1 100%;justify-content:center;gap:12px}header .tools{flex:1 1 100%;justify-content:center}}
+header{padding:18px 14px 12px}
+header .brand{flex:1 1 100%;flex-direction:column;justify-content:center;gap:10px}
+header .brand img{width:75%;max-width:340px;height:auto}
+header h1{border-left:0;padding-left:0;font-size:12px;letter-spacing:.42em;text-indent:.42em}
+header h1:after{content:"";display:block;width:30px;height:1px;background:#C5A66B80;margin:8px auto 0}
+header .tools{flex:1 1 100%;justify-content:center}}
 </style>
 </head>
 <body class="booting">
@@ -1189,7 +1194,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.9",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.10",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
