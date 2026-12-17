@@ -141,6 +141,9 @@ a.ic{display:inline-block;vertical-align:middle;text-decoration:none}
 .csseg{display:flex;gap:6px}.csseg button{flex:1;background:var(--field)}.csseg button.on{background:var(--brand);color:var(--on);border-color:var(--brand)}
 .setsec{border-top:1px solid var(--line);padding:8px 0}.setsec summary{cursor:pointer;font:600 14px "Poppins",system-ui,sans-serif;padding:4px 0}.setsec[open]{padding-bottom:12px}
 .shotprev{height:84px;width:auto;max-width:100%;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;align-self:start}
+.recents{overflow-x:auto;padding-bottom:2px}.recents button{white-space:nowrap;font-size:var(--fs-micro)}
+.tilt{background:color-mix(in srgb,var(--gold) 16%,var(--panel));border:1px solid var(--gold);border-radius:8px;padding:9px 12px;font-size:var(--fs-label);line-height:1.5}
+.tilt b{font-weight:600}.tilt button{margin-left:6px}
 .cmdc{width:min(580px,100%);margin:11vh auto 0;padding:10px;position:relative}.cmdc input{font-size:16px;margin-bottom:6px}
 #cmdl{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}#cmdl li{padding:9px 10px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}#cmdl li.on{background:var(--field)}#cmdl small{color:var(--mute)}
 .kbd{font:12px "Poppins",system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--mute)}
@@ -239,6 +242,8 @@ input,select,textarea{font-size:var(--fs-body)}
   <form id="f" autocomplete="off">
     <div class="full editbar" id="editbar" hidden><span>Editing trade: <b id="eb"></b></span><button type="button" id="cancel">Cancel</button></div>
     <div class="jcard full" id="pmarem" hidden></div>
+    <div class="full chips recents" id="recents" hidden></div>
+    <div class="full tilt" id="tilt" hidden></div>
     <label>Date<input name="date" type="date" required></label>
     <label>Pair<select name="pair"></select></label>
     <div class="lab">Position<div class="seg" data-k="pos"><button type="button" data-v="Buy">Buy</button><button type="button" data-v="Sell">Sell</button></div></div>
@@ -246,10 +251,10 @@ input,select,textarea{font-size:var(--fs-body)}
     <label>Entry model<select name="model"></select></label>
     <div class="lab">RR<input name="rr" type="number" step="any" min="0" inputmode="decimal" aria-label="RR"><div class="rrq"><button type="button" data-rr="1">1</button><button type="button" data-rr="2">2</button><button type="button" data-rr="3">3</button><button type="button" data-rr="4">4</button></div></div>
     <label>Result R<input name="res" type="number" step="any" inputmode="decimal" placeholder="Actual, e.g. 1.4 or -0.6" aria-label="Result R"></label>
+    <div class="lab wide">Outcome<div class="seg" data-k="out"><button type="button" data-v="Win">Win</button><button type="button" data-v="Loss">Loss</button><button type="button" data-v="B.E">B.E</button><button type="button" data-v="">Still open</button></div></div>
     <div class="lab full">Confluences<div class="chips" id="confs"></div></div>
     <label class="tl">Entry time<input name="en" class="tin" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><button type="button" class="nowb" data-now="en">Now</button></label>
     <label class="tl">Exit time<input name="ex" class="tin" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><button type="button" class="nowb" data-now="ex">Now</button></label>
-    <div class="lab wide">Outcome<div class="seg" data-k="out"><button type="button" data-v="Win">Win</button><button type="button" data-v="Loss">Loss</button><button type="button" data-v="B.E">B.E</button><button type="button" data-v="">Still open</button></div></div>
     <div class="lab full">Trading accounts<div class="chips" id="accs"></div></div>
     <details class="mored" id="moref">
       <summary>More details <span class="note">context, plan, mistakes, grade, emotions</span></summary>
@@ -263,7 +268,7 @@ input,select,textarea{font-size:var(--fs-body)}
     <div class="lab wide">Setup grade<div class="seg" data-k="grade"><button type="button" data-v="A+">A+</button><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="C">C</button><button type="button" data-v="">Skip</button></div></div>
     <label class="wide">Peak R reached (optional)<input name="peak" type="number" step="any" min="0" inputmode="decimal" placeholder="Best the trade offered"></label>
     <div class="lab full">Emotions at entry (optional)<div class="chips" id="moods"></div></div>
-    <div class="lab full" id="chkw" hidden>Playbook checklist<div class="chips" id="chk"></div></div>
+    <div class="lab full" id="chkw" hidden>Playbook checklist<div class="chips" id="chk"></div><small class="note" id="chknote" style="margin-top:4px"></small></div>
     <label class="wide">Chart setup link<input name="setup" type="url" placeholder="https://"></label>
     <label class="wide">Remarks<input name="rem"></label>
       </div>
@@ -439,6 +444,10 @@ service cloud.firestore {
 <p class="note" id="ver" style="margin:18px 0 0"></p>
 <div class="tools" style="margin-top:8px"><button type="button" class="mini go" id="instb" hidden>Install app</button><button type="button" class="mini" id="updchk">Check for updates</button></div>
 <p class="note" id="instn" style="margin:8px 0 0"></p>
+<details class="setsec"><summary>Quick capture</summary>
+<p class="note" style="margin:0 0 8px">Drag this link to your bookmarks bar to open a new trade in one tap. Add values to the address for shortcuts, e.g. <code>?new=1&amp;pair=EURUSD&amp;out=Win&amp;res=1.4</code> (pair, strat, model, pos, out, rr, res, acc, conf, date, en, ex).</p>
+<p style="margin:0"><a id="bmk" href="#" style="display:inline-block;border:1px solid var(--line);border-radius:6px;padding:6px 12px;text-decoration:none;background:var(--field);color:var(--ink)">Log a trade</a></p>
+</details>
 </div></div><button type="button" class="fab" id="fab" aria-label="Log a trade">+</button><div class="toasts" id="toasts" aria-live="polite"></div>
 <footer><div class="motto"><i></i><span>PATIENCE. DISCIPLINE. CONSISTENCY.</span><i></i></div></footer>
 </main>
@@ -477,6 +486,17 @@ function dupTrade(id){startEdit(id);editId=null;var f=$("f");F.out="";F.plan="";
 function stopEdit(){editId=null;var f=$("f");f.en.value="";f.ex.value="";f.setup.value="";f.rem.value="";f.htf.value="";f.ltf.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";f.res.value="";F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.peak.value="";F.conf=[];F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";f.rr.value=S.last.rr;$("editbar").hidden=true;$("sub").textContent="Add trade";$("ft").textContent="Log a trade";paintForm();f.model.value=S.last.model||"";f.pair.value=S.last.pair;f.strat.value=S.last.strat;f.date.value=today();$("moref").open=false}
 var DRAFT_KEY="lej.draft",DT=null,draftToasted=false;
 function applyLast(){var f=$("f");F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";if(S.last.rr!=null&&S.last.rr!=="")f.rr.value=S.last.rr;if(S.last.pair)f.pair.value=S.last.pair;if(S.last.strat)f.strat.value=S.last.strat;if(S.last.model)f.model.value=S.last.model}
+function sessionOf(date,time){if(!date||!time)return"";var d=new Date(date+"T"+time+":00");if(isNaN(d))return"";var h=d.getUTCHours();return h<7?"Asia":h<12?"London":h<16?"London/NY overlap":h<21?"New York":"Sydney"}
+function lossStreak(){var d=sorted().filter(function(t){return t.out});if(!d.length||d[d.length-1].out!=="Loss")return 0;var c=0;for(var i=d.length-1;i>=0&&d[i].out==="Loss";i--)c++;return c}
+function topSkipped(){var sk={};S.trades.forEach(function(t){if(!(t.chkn>0))return;(S.play[t.strat]||[]).forEach(function(r){if((t.chk||[]).indexOf(r)<0)sk[r]=(sk[r]||0)+1})});var k=Object.keys(sk).sort(function(a,b){return sk[b]-sk[a]});return k.length?k[0]:""}
+function paintRecents(){var el=$("recents");if(!el)return;if(editId){el.hidden=true;el.innerHTML="";return}
+ var seen={},out=[];sorted().slice().reverse().forEach(function(t){if(out.length>=5)return;var k=JSON.stringify([t.pair,t.strat||"",t.model||"",t.conf||[],t.acc||[]]);if(seen[k])return;seen[k]=1;out.push([k,t])});
+ if(out.length<2){el.hidden=true;el.innerHTML="";return}
+ el.hidden=false;el.innerHTML='<span class="note" style="align-self:center">Recent</span>'+out.map(function(x){var t=x[1];return'<button type="button" data-recent="'+esc(x[0])+'" title="'+esc([t.pair,t.strat,t.model,(t.conf||[]).join(", "),(t.acc||[]).join(", ")].filter(Boolean).join(" \u00B7 "))+'">'+esc(t.pair)+" \u00B7 "+esc(t.strat||"\u2013")+(t.acc&&t.acc.length?' <span class="tag">'+esc(t.acc[0])+"</span>":"")+"</button>"}).join("")}
+function paintTilt(){var el=$("tilt");if(!el)return;var n=editId?0:lossStreak();if(n<2){el.hidden=true;el.innerHTML="";return}
+ var sk=topSkipped(),todayR=0;S.trades.forEach(function(t){if(t.out&&t.date===today())todayR+=rOf(t)});todayR=Math.round(todayR*100)/100;
+ el.hidden=false;el.innerHTML="<b>"+n+" losses in a row.</b> "+(sk?"Most skipped rule: <b>"+esc(sk)+"</b>. ":"")+(todayR?"Today: "+sg(todayR)+" R. ":"")+"Take a breath before the next one. <button type=\"button\" id=\"tiltj\">Open journal</button>";
+ $("tiltj").onclick=function(){closeDrawer();VF.pg="journal";try{localStorage.setItem("lej.pg","journal")}catch(x){}render();window.scrollTo(0,0)}}
 function draftFields(){var f=$("f"),o={ts:Date.now(),F:{pos:F.pos,out:F.out,plan:F.plan,grade:F.grade,acc:F.acc.slice(),conf:F.conf.slice(),mist:F.mist.slice(),mood:F.mood.slice(),chk:F.chk.slice()}};["date","pair","strat","model","rr","en","ex","htf","ltf","hlink","llink","setup","rem","peak","res"].forEach(function(k){var el=f.elements.namedItem(k);o[k]=el?el.value:""});return o}
 function saveDraft(){if(editId)return;clearTimeout(DT);DT=setTimeout(function(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draftFields()))}catch(e){}},250)}
 function clearDraft(){clearTimeout(DT);try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
@@ -508,13 +528,13 @@ function paintForm(){var f=$("f");opts(f.pair,S.pairs,f.pair.value||S.last.pair)
  $("accs").innerHTML=S.accs.map(function(a){return'<button type="button" data-a="'+esc(a)+'" class="'+(F.acc.indexOf(a)>-1?"on":"")+'">'+esc(a)+'</button>'}).join("");
  var lc=lastCommit(),rmd=$("pmarem");rmd.hidden=!lc||!!editId;if(lc&&!editId)rmd.innerHTML="<small>From your last PMA, your commitment</small><br><b>"+esc(lc.pa)+"</b>";
  $("moods").innerHTML=S.moods.map(function(m){return'<button type="button" data-mo="'+esc(m)+'" class="'+(F.mood.indexOf(m)>-1?"on":"")+'">'+esc(m)+"</button>"}).join("");
- var pr=S.play[f.strat.value]||[];$("chkw").hidden=!pr.length;$("chk").innerHTML=pr.map(function(r){return'<button type="button" data-ck="'+esc(r)+'" class="'+(F.chk.indexOf(r)>-1?"on":"")+'">'+esc(r)+"</button>"}).join("");
+ var pr=S.play[f.strat.value]||[];$("chkw").hidden=!pr.length;$("chk").innerHTML=pr.map(function(r){return'<button type="button" data-ck="'+esc(r)+'" class="'+(F.chk.indexOf(r)>-1?"on":"")+'">'+esc(r)+"</button>"}).join("");var tsk=topSkipped();$("chknote").textContent=tsk&&pr.indexOf(tsk)>-1?"Most skipped historically: "+tsk:"";
  $("mists").innerHTML=S.mistakes.map(function(m){return'<button type="button" data-m="'+esc(m)+'" class="'+(F.mist.indexOf(m)>-1?"on":"")+'">'+esc(m)+"</button>"}).join("");
  document.querySelectorAll(".seg").forEach(function(g){[].forEach.call(g.children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===F[g.getAttribute("data-k")])})});
  $("confs").innerHTML=S.confs.map(function(c){return'<button type="button" data-c="'+esc(c)+'" class="'+(F.conf.indexOf(c)>-1?"on":"")+'">'+esc(c)+"</button>"}).join("");
  var L=[["pairs","Pairs","EURUSD"],["accs","Accounts","FTMO 25K"],["strats","Strategies","30M B & R"],["confs","Confluences","Liquidity Sweep"],["models","Entry models","Breaker entry"],["mistakes","Mistakes","FOMO entry"],["moods","Emotions","Calm"],["pmaKeep","PMA: what worked","Patient entry"],["pmaFix","PMA: what to fix","Chased price"]];
  $("lists").innerHTML=L.map(function(x){return'<div><b style="width:100%">'+x[1]+'</b>'+S[x[0]].map(function(v){return'<span class="tag">'+esc(v)+' <button class="x" data-rm="'+x[0]+'" data-v="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button></span>'}).join("")+
-  '<input data-add="'+x[0]+'" placeholder="Add ('+x[2]+')" aria-label="Add new item to '+x[1]+'" style="max-width:170px"><button data-addb="'+x[0]+'" type="button">Add</button></div>'}).join("");paintShots()}
+  '<input data-add="'+x[0]+'" placeholder="Add ('+x[2]+')" aria-label="Add new item to '+x[1]+'" style="max-width:170px"><button data-addb="'+x[0]+'" type="button">Add</button></div>'}).join("");paintShots();paintRecents();paintTilt()}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.id==="ddb"){$("ddp").hidden=!$("ddp").hidden;return}
  if(b.id==="cancel"){stopEdit();closeDrawer();return}
@@ -525,6 +545,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(b.hasAttribute("data-mo")){var mo=b.getAttribute("data-mo"),moi=F.mood.indexOf(mo);moi>-1?F.mood.splice(moi,1):F.mood.push(mo);paintForm();return}
  if(b.hasAttribute("data-ck")){var ck=b.getAttribute("data-ck"),cki=F.chk.indexOf(ck);cki>-1?F.chk.splice(cki,1):F.chk.push(ck);paintForm();return}
  if(b.hasAttribute("data-c")){var cf=b.getAttribute("data-c"),ci=F.conf.indexOf(cf);ci>-1?F.conf.splice(ci,1):F.conf.push(cf);paintForm();saveDraft();return}
+ if(b.hasAttribute("data-recent")){var rc=null;try{rc=JSON.parse(b.getAttribute("data-recent"))}catch(x){}if(rc){var rf=$("f");rf.pair.value=rc[0];rf.strat.value=rc[1];rf.model.value=rc[2]||"";F.conf=rc[3]||[];F.acc=rc[4]||[];paintForm();saveDraft()}return}
  if(b.hasAttribute("data-m")){var mm=b.getAttribute("data-m"),mi=F.mist.indexOf(mm);mi>-1?F.mist.splice(mi,1):F.mist.push(mm);paintForm();return}
  if(b.hasAttribute("data-rr")){$("f").rr.value=b.getAttribute("data-rr");return}
  if(b.hasAttribute("data-dup")){dupTrade(b.getAttribute("data-dup"));return}
@@ -539,7 +560,7 @@ $("f").addEventListener("submit",function(e){e.preventDefault();var f=e.target;
  if(F.out==="Win"&&!(+f.rr.value>0)&&f.res.value===""){say("Enter the RR or the actual Result R for a winning trade.");return}
  var te=normT(f.en.value),tx=normT(f.ex.value);if(te===null||tx===null){say("Enter times in 24-hour format, e.g. 16:30.");return}
  var hl=f.hlink.value.trim(),ll=f.llink.value.trim();if((hl&&!safeUrl(hl))||(ll&&!safeUrl(ll))){say("Enter screenshot links that start with http:// or https://");return}
- var t={id:newId(),n:Date.now(),date:f.date.value,pair:f.pair.value,pos:F.pos,acc:F.acc.slice(),strat:f.strat.value,rr:f.rr.value===""?0:+f.rr.value,en:te,ex:tx,out:F.out,held:"",setup:f.setup.value.trim(),rem:f.rem.value.trim(),conf:F.conf.slice(),htf:f.htf.value.trim(),ltf:f.ltf.value.trim(),model:f.model.value,hlink:safeUrl(hl),llink:safeUrl(ll),hshot:f.hshot.value,shot:f.shot.value,plan:F.plan,mist:F.mist.slice(),grade:F.grade,mood:F.mood.slice(),chk:F.chk.slice(),chkn:(S.play[f.strat.value]||[]).length,peak:f.peak.value===""?"":+f.peak.value,res:f.res.value===""?"":+f.res.value};
+ var t={id:newId(),n:Date.now(),date:f.date.value,pair:f.pair.value,pos:F.pos,acc:F.acc.slice(),strat:f.strat.value,rr:f.rr.value===""?0:+f.rr.value,en:te,ex:tx,out:F.out,held:"",sess:sessionOf(f.date.value,te),setup:f.setup.value.trim(),rem:f.rem.value.trim(),conf:F.conf.slice(),htf:f.htf.value.trim(),ltf:f.ltf.value.trim(),model:f.model.value,hlink:safeUrl(hl),llink:safeUrl(ll),hshot:f.hshot.value,shot:f.shot.value,plan:F.plan,mist:F.mist.slice(),grade:F.grade,mood:F.mood.slice(),chk:F.chk.slice(),chkn:(S.play[f.strat.value]||[]).length,peak:f.peak.value===""?"":+f.peak.value,res:f.res.value===""?"":+f.res.value};
  t.held=held(t.en,t.ex);clearDraft();
  if(editId){var ix=-1;S.trades.forEach(function(x,i){if(x.id===editId)ix=i});if(ix>-1){t.id=editId;t.n=S.trades[ix].n;if(S.trades[ix].rev)t.rev=S.trades[ix].rev;["pk","pf","pw","pd","pa","pr","pg","pt","ps"].forEach(function(k){if(S.trades[ix][k]!=null)t[k]=S.trades[ix][k]});S.trades[ix]=t}else S.trades.push(t);save();stopEdit();closeDrawer();toast("Trade updated");render();return}
  S.trades.push(t);S.last={acc:F.acc.slice(),strat:t.strat,rr:t.rr,pair:t.pair,pos:t.pos,model:t.model};save();
@@ -570,7 +591,7 @@ function tradeRow(t){var url=/^https?:/.test(t.setup||""),oc=t.out==="Win"?"win"
  +'<td class="act">'+(url?'<a class="ic" href="'+esc(t.setup)+'" target="_blank" rel="noopener noreferrer" aria-label="Open chart" title="Open chart">'+ico("ln")+"</a>":"")+'<button class="ic" data-nv="'+t.id+'" aria-label="Open trade narrative" title="Trade narrative">'+ico("nv")+"</button>"+pmaBtn(t)+'<button class="ic" data-dup="'+t.id+'" aria-label="Duplicate trade" title="Duplicate">'+ico("dup")+'</button><button class="ic" data-edit="'+t.id+'" aria-label="Edit trade" title="Edit trade">'+ico("ed")+'</button><button class="x" data-del="'+t.id+'" aria-label="Delete trade">\u2715</button></td></tr>'}
 function nvShot(t,ik,lk,alt){var im=shotSrc(t,ik,lk),l=safeUrl(t[lk]||""),h="";if(im)h+='<img data-ext src="'+esc(im)+'" alt="'+alt+'">';if(l)h+='<p><a href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Open screenshot \u2197</a></p>';return h||'<p class="empty">No screenshot</p>'}
 function nvText(x){return x?'<p class="nvt">'+esc(x).replace(/\n/g,"<br>")+'</p>':'<p class="empty">No notes</p>'}
-function nvExtra(t){var p=[];if(t.grade)p.push("Grade "+esc(t.grade));if(t.mood&&t.mood.length)p.push("Emotions: "+esc(t.mood.join(", ")));if(t.chkn){p.push("Playbook "+(t.chk||[]).length+"/"+t.chkn);var ms=(S.play[t.strat]||[]).filter(function(r){return(t.chk||[]).indexOf(r)<0});if(ms.length)p.push("Skipped: "+esc(ms.join(", ")))}if(t.peak!==""&&t.peak!=null)p.push("Peak "+t.peak+" R");return p.length?'<div class="nvm" style="margin-top:-6px">'+p.join(" \u00B7 ")+"</div>":""}
+function nvExtra(t){var p=[];if(t.grade)p.push("Grade "+esc(t.grade));if(t.mood&&t.mood.length)p.push("Emotions: "+esc(t.mood.join(", ")));if(t.chkn){p.push("Playbook "+(t.chk||[]).length+"/"+t.chkn);var ms=(S.play[t.strat]||[]).filter(function(r){return(t.chk||[]).indexOf(r)<0});if(ms.length)p.push("Skipped: "+esc(ms.join(", ")))}if(t.sess)p.push("Session "+esc(t.sess));if(t.peak!==""&&t.peak!=null)p.push("Peak "+t.peak+" R");return p.length?'<div class="nvm" style="margin-top:-6px">'+p.join(" \u00B7 ")+"</div>":""}
 function saveRev(){var ta=$("nvrev");if(!ta)return;var t=S.trades.filter(function(x){return String(x.id)===NVCUR})[0],v=ta.value.trim();if(t&&(t.rev||"")!==v){t.rev=v;save();render()}}
 function nvGo(d){var ix=NVIDS.indexOf(NVCUR),n=ix+d;if(ix<0||n<0||n>=NVIDS.length)return;saveRev();openNv(NVIDS[n])}
 function openNv(id){var t=S.trades.filter(function(x){return String(x.id)===id})[0];if(!t)return;
@@ -621,7 +642,7 @@ function importCSV(text){
  if(!rows.length){toast("That file isn't a CSV with a header row.","warn");return}
  var hdr=rows[0].map(function(h){return String(h).trim().toLowerCase()});
  function find(){for(var i=0;i<arguments.length;i++){var k=String(arguments[i]).toLowerCase();var ix=hdr.indexOf(k);if(ix>-1)return ix}return -1}
- var cDate=find("date","trade date","open date","entry date","closed date","time"),cPair=find("pair","symbol","ticker","asset","instrument"),cPos=find("position","side","type","direction","buy/sell"),cAcc=find("trading account","account","account name","broker"),cStrat=find("strategy","setup name"),cRR=find("rr","r-multiple","rmultiple","r multiple","planned r"),cRes=find("result r","actual r","realized r","realised r","net r","pnl r","p&l r","profit r"),cEn=find("entry time","entry","open time"),cEx=find("exit time","exit","close time","closed time"),cOut=find("outcome","result","win/loss","status"),cSetup=find("chart setup","setup link","setup url","chart link","setup"),cRem=find("remarks","note","notes","comment","comments"),cConf=find("confluences","confluence","tags"),cModel=find("entry model","model"),cHTF=find("htf context","htf","higher timeframe"),cLTF=find("ltf context","ltf","lower timeframe"),cHlink=find("htf screenshot","htf screenshot link","htf link"),cLlink=find("ltf screenshot","ltf screenshot link","ltf link"),cGrade=find("grade","setup grade"),cPeak=find("peak r","peak","mfe"),cPlan=find("followed my plan","plan followed","plan"),cRev=find("review","post-market analysis"),cMood=find("emotions","mood");
+ var cDate=find("date","trade date","open date","entry date","closed date","time"),cPair=find("pair","symbol","ticker","asset","instrument"),cPos=find("position","side","type","direction","buy/sell"),cAcc=find("trading account","account","account name","broker"),cStrat=find("strategy","setup name"),cRR=find("rr","r-multiple","rmultiple","r multiple","planned r"),cRes=find("result r","actual r","realized r","realised r","net r","pnl r","p&l r","profit r"),cEn=find("entry time","entry","open time"),cEx=find("exit time","exit","close time","closed time"),cOut=find("outcome","result","win/loss","status"),cSetup=find("chart setup","setup link","setup url","chart link","setup"),cRem=find("remarks","note","notes","comment","comments"),cConf=find("confluences","confluence","tags"),cModel=find("entry model","model"),cHTF=find("htf context","htf","higher timeframe"),cLTF=find("ltf context","ltf","lower timeframe"),cHlink=find("htf screenshot","htf screenshot link","htf link"),cLlink=find("ltf screenshot","ltf screenshot link","ltf link"),cGrade=find("grade","setup grade"),cPeak=find("peak r","peak","mfe"),cPlan=find("followed my plan","plan followed","plan"),cRev=find("review","post-market analysis"),cMood=find("emotions","mood"),cSess=find("session");
  if(cDate<0){toast("Couldn't find a Date column in that CSV.","warn");return}
  if(cPair<0){toast("Couldn't find a Pair/Symbol column in that CSV.","warn");return}
  function cell(r,ix){return ix>-1?String(r[ix]==null?"":r[ix]).trim():""}
@@ -637,16 +658,16 @@ function importCSV(text){
   var conf=splitList(cell(r,cConf)),mood=splitList(cell(r,cMood));
   var peak=cell(r,cPeak).replace(/[^\d.\-]/g,""),peakV=peak===""?"":(isNaN(parseFloat(peak))?"":parseFloat(peak));
   var g=cell(r,cGrade).toUpperCase(),grade=(g==="A+"||g==="A"||g==="B"||g==="C")?g:"";
-  var t={id:newId(),n:Date.now()+i,date:date,pair:pair,pos:normPos(cell(r,cPos)),acc:acc,strat:strat,rr:rr,res:resV,en:en,ex:ex,out:normOut(cell(r,cOut)),held:held(en,ex),setup:cell(r,cSetup),rem:cell(r,cRem),conf:conf,htf:cell(r,cHTF),ltf:cell(r,cLTF),model:model,hlink:safeUrl(cell(r,cHlink)),llink:safeUrl(cell(r,cLlink)),plan:normPlan(cell(r,cPlan)),mist:[],grade:grade,mood:mood,chk:[],chkn:0,peak:peakV,rev:cell(r,cRev)};
+  var t={id:newId(),n:Date.now()+i,date:date,pair:pair,pos:normPos(cell(r,cPos)),acc:acc,strat:strat,rr:rr,res:resV,en:en,ex:ex,out:normOut(cell(r,cOut)),held:held(en,ex),setup:cell(r,cSetup),rem:cell(r,cRem),conf:conf,htf:cell(r,cHTF),ltf:cell(r,cLTF),model:model,hlink:safeUrl(cell(r,cHlink)),llink:safeUrl(cell(r,cLlink)),plan:normPlan(cell(r,cPlan)),mist:[],grade:grade,mood:mood,chk:[],chkn:0,peak:peakV,rev:cell(r,cRev),sess:cell(r,cSess)};
   S.trades.push(t);added++;
   if(P.indexOf(pair)<0)P.push(pair);acc.forEach(function(a){if(A.indexOf(a)<0)A.push(a)});if(strat&&ST.indexOf(strat)<0)ST.push(strat);conf.forEach(function(c){if(C.indexOf(c)<0)C.push(c)});if(model&&M.indexOf(model)<0)M.push(model);
  }
  S.pairs=P;S.accs=A;S.strats=ST;S.confs=C;S.models=M;save();paintForm();render();
  toast("Imported "+added+" trade"+(added===1?"":"s")+" from CSV"+(skipped?", skipped "+skipped+" row"+(skipped===1?"":"s"):""),"ok")}
 
-$("exp").onclick=function(){var cols=["Day","Date","Pair","Position","Trading Account","Strategy","RR","Result R","Entry Time","Exit Time","Outcome","Time Held","Chart Setup","Remarks","Confluences","Entry Model","HTF Context","LTF Context","HTF Screenshot","LTF Screenshot","Review","Grade","Emotions","Playbook followed","Peak R","PMA done","PMA rating","PMA worked","PMA fix tags","PMA commitment"];
+$("exp").onclick=function(){var cols=["Day","Date","Pair","Position","Trading Account","Strategy","RR","Result R","Session","Entry Time","Exit Time","Outcome","Time Held","Chart Setup","Remarks","Confluences","Entry Model","HTF Context","LTF Context","HTF Screenshot","LTF Screenshot","Review","Grade","Emotions","Playbook followed","Peak R","PMA done","PMA rating","PMA worked","PMA fix tags","PMA commitment"];
  var q=function(v){v=v==null?"":String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- var csv=cols.join(",")+"\n"+sorted().map(function(t){return[dayOf(t.date),fmtDate(t.date),t.pair,t.pos,t.acc.join(", "),t.strat,t.rr,t.res==null?"":t.res,t.en,t.ex,t.out,t.held,t.setup,t.rem,(t.conf||[]).join(", "),t.model,t.htf,t.ltf,t.hlink,t.llink,t.rev,t.grade,(t.mood||[]).join(", "),t.chkn?(t.chk||[]).length+"/"+t.chkn:"",t.peak,t.pt||"",t.pr||"",t.pw||"",(t.pf||[]).join(", "),t.pa||""].map(q).join(",")}).join("\n");
+ var csv=cols.join(",")+"\n"+sorted().map(function(t){return[dayOf(t.date),fmtDate(t.date),t.pair,t.pos,t.acc.join(", "),t.strat,t.rr,t.res==null?"":t.res,t.sess||"",t.en,t.ex,t.out,t.held,t.setup,t.rem,(t.conf||[]).join(", "),t.model,t.htf,t.ltf,t.hlink,t.llink,t.rev,t.grade,(t.mood||[]).join(", "),t.chkn?(t.chk||[]).length+"/"+t.chkn:"",t.peak,t.pt||"",t.pr||"",t.pw||"",(t.pf||[]).join(", "),t.pa||""].map(q).join(",")}).join("\n");
  saveFile("All Trades "+today()+".csv",csv)};
 
 /* ---------- experience layer ---------- */
@@ -784,6 +805,7 @@ $("pma").addEventListener("click",function(e){var tg=e.target;if(tg===this||tg.i
 $("pma").addEventListener("input",function(e){if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName))pmaDirty()});
 $("pma").addEventListener("focusout",function(e){if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName))pmaSaveNow()});
 $("pma").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();pmaComplete()}});
+$("pmaq").addEventListener("keydown",function(e){if(["ArrowDown","ArrowUp","Home","End"].indexOf(e.key)<0)return;var bs=[].filter.call(this.querySelectorAll("button"),function(b){return b.offsetParent!==null});if(!bs.length)return;var i=bs.indexOf(document.activeElement),n=e.key==="Home"?0:e.key==="End"?bs.length-1:e.key==="ArrowDown"?(i<0?0:Math.min(bs.length-1,i+1)):(i<0?bs.length-1:Math.max(0,i-1));e.preventDefault();bs[n].focus()});
 document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("[data-pma],[data-pmastart],[data-pmaall]");if(!el)return;if(el.hasAttribute("data-pmaall")){PMAALL=!PMAALL;render();return}if(el.hasAttribute("data-pmastart")){pmaFirst();return}openPma(el.getAttribute("data-pma"))});
 function drawPma(){var all=S.trades.filter(function(t){return t.out}),c30=dAgo(30),pend=pmaPend(false),back=pmaPend(true).length-pend.length,done=all.filter(function(t){return t.pt}),
  rec=all.filter(function(t){return t.date>=c30&&!t.ps}),recDone=rec.filter(function(t){return t.pt}),rate=rec.length?Math.round(recDone.length/rec.length*100):null,
@@ -898,6 +920,13 @@ document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&!e.al
 $("f").strat.addEventListener("change",function(){F.chk=[];paintForm()});
 $("f").addEventListener("keydown",function(e){
  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("f").requestSubmit();return}
+ if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  var t2=e.target||{};
+  if((t2.tagName==="INPUT"&&t2.type!=="date")||t2.tagName==="SELECT"){
+   var order=["date","pair","strat","model","rr","res","en","ex","htf","ltf","hlink","llink","setup","rem","peak"],ix=order.indexOf(t2.name);
+   if(ix>-1){e.preventDefault();var nx=null;for(var j=ix+1;j<order.length&&!nx;j++){var cand=$("f").elements.namedItem(order[j]);if(cand&&cand.offsetParent!==null)nx=cand}(nx||$("sub")).focus();return}
+  }
+ }
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  var tg=e.target||{},tag=tg.tagName||"";
  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag)||tg.isContentEditable)return;
@@ -928,6 +957,8 @@ function eqMove(cx){if(!EQ)return;var s=$("eq").querySelector("svg");if(!s)retur
 $("eq").addEventListener("mousemove",function(e){eqMove(e.clientX)});
 $("eq").addEventListener("touchmove",function(e){if(e.touches[0])eqMove(e.touches[0].clientX)},{passive:true});
 $("eq").addEventListener("mouseleave",function(){var v=$("eqv");if(v){v.setAttribute("visibility","hidden");$("eqd").setAttribute("visibility","hidden")}$("tip").hidden=true});
+function sinceTxt(s){var d=new Date(s);if(isNaN(d))return"";var m=Math.max(0,Math.round((Date.now()-d)/60000)),h=Math.floor(m/60);m%=60;return h?h+"h "+m+"m":m+"m"}
+function paintEls(){[].forEach.call(document.querySelectorAll(".el[data-since]"),function(e){e.textContent=" \u00B7 "+sinceTxt(e.getAttribute("data-since"))})}
 function drawCal(base){var el=$("cal");
  if(!CAL){var ld=base.length?base[base.length-1].date:today();CAL={y:+ld.slice(0,4),m:+ld.slice(5,7)}}
  var y=CAL.y,m=CAL.m,key=y+"-"+("0"+m).slice(-2),off=(new Date(y,m-1,1).getDay()+6)%7,dim=new Date(y,m,0).getDate(),day={},net=0,mxa=2;
@@ -943,13 +974,14 @@ function drawCal(base){var el=$("cal");
   if(col===6){wk()}else if(d===dim){for(var f=col+1;f<7;f++)h+="<i></i>";wk()}}
  el.innerHTML=h+"</div>"}
 $("cal").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.hasAttribute("data-day")){VF.pg="journal";try{localStorage.setItem("lej.pg","journal")}catch(x){}showPg();jset(b.getAttribute("data-day"));window.scrollTo(0,0);return}
  if(b.hasAttribute("data-cal")){var m=CAL.m+ +b.getAttribute("data-cal"),y=CAL.y;if(m<1){m=12;y--}if(m>12){m=1;y++}CAL={y:y,m:m};extras()}
  else if(b.hasAttribute("data-day")){$("q").value=fmtDate(b.getAttribute("data-day"));VF.pg="trades";try{localStorage.setItem("lej.pg","trades")}catch(x){}render();window.scrollTo(0,0)}});
 function extras(){var all0=sorted(),sc=all0.filter(inScope),done=sc.filter(function(t){return t.out});
  [].forEach.call(document.querySelectorAll("#per button"),function(b){b.classList.toggle("on",b.getAttribute("data-per")===VF.per)});
  $("vacc").innerHTML='<option value="All">All accounts</option>'+S.accs.map(function(a){return'<option value="'+esc(a)+'"'+(a===VF.acc?" selected":"")+">"+esc(a)+"</option>"}).join("");
  var op=all0.filter(function(t){return!t.out}),ob=$("openbar");
- if(!op.length)ob.hidden=true;else{ob.hidden=false;ob.className="panel openbar";ob.innerHTML='<div class="olab">'+op.length+" open trade"+(op.length>1?"s":"")+"</div>"+op.map(function(t){return'<div class="orow"><span class="dot"></span><b>'+esc(t.pair)+"</b> "+t.pos+" \u00B7 "+esc(t.acc.join(", "))+" \u00B7 "+fmtDate(t.date)+(t.en?" from "+t.en:"")+'<span class="grow"></span><button type="button" class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button type="button" class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button type="button" class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button><button type="button" class="ic" data-edit="'+t.id+'" aria-label="Edit trade">\u270E</button></div>'}).join("")}
+ if(!op.length)ob.hidden=true;else{ob.hidden=false;ob.className="panel openbar";ob.innerHTML='<div class="olab">'+op.length+" open trade"+(op.length>1?"s":"")+"</div>"+op.map(function(t){return'<div class="orow"><span class="dot"></span><b>'+esc(t.pair)+"</b> "+t.pos+" \u00B7 "+esc(t.acc.join(", "))+" \u00B7 "+fmtDate(t.date)+(t.en?" from "+t.en+'<span class="el" data-since="'+esc(t.date+"T"+t.en)+'"></span>':"")+'<span class="grow"></span><button type="button" class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button type="button" class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button type="button" class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button><button type="button" class="ic" data-edit="'+t.id+'" aria-label="Edit trade">\u270E</button></div>'}).join("")}paintEls();
  drawEq(done);var cb=all0.filter(function(t){return t.out&&(VF.acc==="All"||t.acc.indexOf(VF.acc)>-1)&&(!VF.model||t.model===VF.model)});drawCal(cb);drawIns(done);drawAlert(cb);drawBk(all0.length);var tc=all0.filter(function(t){return t.date===today()&&(VF.acc==="All"||t.acc.indexOf(VF.acc)>-1)&&(!VF.model||t.model===VF.model)}),tr=0,to=0;tc.forEach(function(t){if(!t.out)to++;else tr+=rOf(t)});tr=Math.round(tr*100)/100;$("today").innerHTML=tc.length?"Today \u00B7 "+tc.length+" trade"+(tc.length>1?"s":"")+" \u00B7 <b class=\""+cl(tr)+"\">"+sg(tr)+" R</b>"+(to?" \u00B7 "+to+" open":""):"No trades today"}
 var LOGMAX=40,LOGSIG="",BK_DAYS=30;
 $("more").onclick=function(){LOGMAX+=40;render()};
@@ -1007,7 +1039,7 @@ $("cf").addEventListener("submit",function(e){e.preventDefault();var t=S.trades.
  if(!COUT){toast("Pick an outcome.","warn");return}
  var ex=normT($("cf").elements.namedItem("cex").value);if(ex===null){toast("Enter a time like 16:30.","warn");return}
  t.out=COUT;if(ex)t.ex=ex;if(!t.ex){var n=new Date();t.ex=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2)}
- t.held=held(t.en,t.ex);var rv=$("cf").elements.namedItem("cres").value;t.res=rv===""?"":+rv;
+ t.held=held(t.en,t.ex);if(!t.sess)t.sess=sessionOf(t.date,t.en);var rv=$("cf").elements.namedItem("cres").value;t.res=rv===""?"":+rv;
  save();render();closeClose();toast("Trade closed","ok")});
 $("fbar").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.hasAttribute("data-per")){VF.per=b.getAttribute("data-per");render()}});
 $("vacc").addEventListener("change",function(){VF.acc=this.value;render()});
@@ -1147,7 +1179,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.7",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.8",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
@@ -1158,6 +1190,7 @@ function askInstall(){if(DP){DP.prompt();DP.userChoice.then(function(){DP=null;i
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;installNote()});
 window.addEventListener("appinstalled",function(){DP=null;ISAPP=true;installNote();toast("App installed","ok")});
 $("instb").onclick=askInstall;$("ver").textContent="Version "+BUILD;installNote();
+$("bmk").href="javascript:(function(){window.open('"+location.href.split("?")[0].split("#")[0]+"?new=1','nmj')})()";
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&/(\/|index\.html)$/.test(location.pathname))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 function probeVersion(){return fetch(location.pathname+"?probe="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(txt){var m=txt.match(/var BUILD="([^"]+)"/);return m?m[1]:""}).catch(function(){return""})}
 function checkUpdate(force){if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;var n=Date.now();if(!force&&n-LASTCK<120000)return;LASTCK=n;
@@ -1176,12 +1209,23 @@ function updBtn(){var b=$("updchk");if(b.getAttribute("data-ready")){reloadFresh
 $("updchk").onclick=updBtn;
 $("updgo").onclick=reloadFresh;$("updx").onclick=function(){$("upd").hidden=true;DISMISSED=LATEST||""};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate(false)});
-setInterval(function(){checkUpdate(true)},900000);
+setInterval(function(){checkUpdate(true)},900000);setInterval(paintEls,30000);
 window.addEventListener("offline",function(){toast("You are offline. Changes save on this device and sync when you reconnect.","warn")});
 window.addEventListener("online",function(){toast("Back online","ok");if(FB.uid)fbDoPush();checkUpdate(true)});
 load();F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";
 var fm=$("f");paintForm();fm.date.value=today();fm.rr.value=S.last.rr;render();initSync();checkUpdate(true);
-(function(){var q=location.search;if(/[?&]new=1/.test(q))setTimeout(function(){if(editId)stopEdit();openDrawer()},350);else if(/[?&]pma=1/.test(q))setTimeout(pmaFirst,350);if(q&&window.history&&history.replaceState)history.replaceState(null,"",location.pathname+location.hash)})();
+(function(){var q=location.search;if(!q)return;var p=new URLSearchParams(q);
+ if(p.get("new")==="1")setTimeout(function(){if(editId)stopEdit();openDrawer();var f=$("f");
+  ["pair","strat","model","date","en","ex"].forEach(function(k){var v=p.get(k);if(v&&f.elements.namedItem(k))f.elements.namedItem(k).value=v});
+  if(p.get("rr")!=null)f.rr.value=p.get("rr");
+  if(p.get("res")!=null)f.res.value=p.get("res");
+  if(p.get("pos"))F.pos=p.get("pos").toLowerCase()==="sell"?"Sell":"Buy";
+  if(p.get("out"))F.out=p.get("out");
+  if(p.get("acc"))F.acc=p.get("acc").split(",").map(function(x){return x.trim()}).filter(Boolean);
+  if(p.get("conf"))F.conf=p.get("conf").split(",").map(function(x){return x.trim()}).filter(Boolean);
+  paintForm()},350);
+ else if(p.get("pma")==="1")setTimeout(pmaFirst,350);
+ if(window.history&&history.replaceState)history.replaceState(null,"",location.pathname+location.hash)})();
 })();
 </script>
 </body>
