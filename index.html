@@ -1144,7 +1144,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){(l[k]||[]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.3",DP=null,ETAG=null,LATEST=null,LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.4",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=true;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP){n.textContent="Install the journal as an app on this device.";$("instb").hidden=false}
@@ -1156,20 +1156,22 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=
 window.addEventListener("appinstalled",function(){DP=null;ISAPP=true;installNote();toast("App installed","ok")});
 $("instb").onclick=askInstall;$("ver").textContent="Version "+BUILD;installNote();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&/(\/|index\.html)$/.test(location.pathname))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
-function probeUpdate(){return fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok?(r.headers.get("etag")||r.headers.get("last-modified")||r.headers.get("content-length")||""):""}).catch(function(){return""})}
+function probeVersion(){return fetch(location.pathname+"?probe="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(txt){var m=txt.match(/var BUILD="([^"]+)"/);return m?m[1]:""}).catch(function(){return""})}
 function checkUpdate(force){if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;var n=Date.now();if(!force&&n-LASTCK<120000)return;LASTCK=n;
- probeUpdate().then(function(t){if(!t)return;LATEST=t;if(ETAG===null){ETAG=t;return}if(t!==ETAG)$("upd").hidden=false})}
-function updBtn(){var b=$("updchk");if(b.getAttribute("data-ready")){location.reload();return}
+ probeVersion().then(function(v){if(!v)return;LATEST=v;if(v!==BUILD&&v!==DISMISSED)$("upd").hidden=false})}
+function reloadFresh(){var done=function(){location.reload()};
+ if(!(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)){done();return}
+ navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()}).catch(function(){}).then(done,done)}
+function updBtn(){var b=$("updchk");if(b.getAttribute("data-ready")){reloadFresh();return}
  if(!/^https?:$/.test(location.protocol)){toast("Open the hosted web address to get updates.","warn");return}
  if(!navigator.onLine){toast("You are offline. Try again when you have a connection.","warn");return}
  b.disabled=true;b.textContent="Checking\u2026";
  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
- probeUpdate().then(function(t){b.disabled=false;b.textContent="Check for updates";if(!t){toast("Couldn't check for updates.","warn");return}LATEST=t;
-  if(ETAG===null){ETAG=t;toast("You're on the latest version.","ok");return}
-  if(t!==ETAG){b.textContent="Update now";b.setAttribute("data-ready","1");$("upd").hidden=false;toast("Update available.","ok")}
-  else toast("You're on the latest version.","ok")})}
+ probeVersion().then(function(v){b.disabled=false;b.textContent="Check for updates";if(!v){toast("Couldn't check for updates.","warn");return}LATEST=v;
+  if(v!==BUILD){b.textContent="Update now";b.setAttribute("data-ready","1");$("upd").hidden=false;toast("Version "+v+" is available.","ok")}
+  else toast("You're on the latest version ("+BUILD+").","ok")})}
 $("updchk").onclick=updBtn;
-$("updgo").onclick=function(){location.reload()};$("updx").onclick=function(){$("upd").hidden=true;if(LATEST)ETAG=LATEST};
+$("updgo").onclick=reloadFresh;$("updx").onclick=function(){$("upd").hidden=true;DISMISSED=LATEST||""};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate(false)});
 setInterval(function(){checkUpdate(true)},900000);
 window.addEventListener("offline",function(){toast("You are offline. Changes save on this device and sync when you reconnect.","warn")});
