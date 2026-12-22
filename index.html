@@ -208,7 +208,7 @@ table.st th,table.st td{padding-left:7px;padding-right:7px}table.st{font-size:va
 @media(max-width:820px){.upd{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 
 /* ---- type scale: one consistent set of sizes across the app ---- */
-:root{--fs-micro:12px;--fs-label:13px;--fs-row:15px;--fs-body:15px;--fs-title:17px;--fs-stat:22px;--fs-stat-lg:24px;--fs-stat-xl:clamp(26px,3.2vw,32px);--fs-score:clamp(28px,4vw,34px);--lh-body:1.55;--font-body:"Google Sans Flex","Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-display:"Poppins",system-ui,sans-serif}
+:root{--fs-micro:12px;--fs-label:13px;--fs-row:15px;--fs-body:15px;--fs-title:17px;--fs-stat:22px;--fs-score:clamp(28px,4vw,34px);--lh-body:1.55;--font-body:"Google Sans Flex","Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-display:"Poppins",system-ui,sans-serif}
 body{font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 h1,h2,h3,.tt,.nvg h3,.nvc h3,.setsec summary{font-family:var(--font-display)}
 h1{font-size:var(--fs-label);font-weight:500}
@@ -219,7 +219,7 @@ label,.lab,th,.msg,.nvm,.today,.mored summary,.cd.has b,.setsec summary{font-siz
 .log,.rec,.jrec,.jcard,table.st,.ck,.strip b{font-size:var(--fs-row)}
 table{font-size:var(--fs-body)}
 input,select,textarea{font-size:var(--fs-body)}
-.kpi b{font-size:var(--fs-stat)}.zk .kpi b{font-size:var(--fs-stat-lg)}.kpi.big b{font-size:var(--fs-stat-xl)}.bigscore{font-size:var(--fs-score)}
+.kpi b{font-size:var(--fs-stat)}.zk .kpi b{font-size:var(--fs-stat)}.kpi.big b{font-size:1.75rem}.bigscore{font-size:var(--fs-score)}
 .kpi b,.bigscore{line-height:1}
 .heat td small{font-size:11px}
 @media(max-width:820px){input,select,textarea{font-size:16px}.cwk,.calg.wk .cd small,.calg.wk .cd b{font-size:11px}}
@@ -613,13 +613,13 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
 
 /* ================= pass 9: scalable type (Dynamic Type) ================= */
 html{font-size:100%}
-:root{--fs-micro:.75rem;--fs-label:.8125rem;--fs-row:.9375rem;--fs-body:.9375rem;--fs-title:1.0625rem;--fs-stat:1.375rem;--fs-stat-lg:1.5rem;--fs-stat-xl:clamp(1.625rem,3.2vw,2rem);--fs-score:clamp(1.75rem,4vw,2.125rem)}
-.pgt{font-size:1.625rem}
+:root{--fs-micro:.75rem;--fs-label:.8125rem;--fs-row:.9375rem;--fs-body:.9375rem;--fs-title:1.0625rem;--fs-stat:1.375rem;--fs-score:clamp(1.75rem,4vw,2.125rem)}
+.pgt{font-size:1.75rem}
 @media(max-width:820px){.pgt{font-size:2.125rem}}
 .tabs button{font-size:.6875rem}
-header h1{font-size:.6875rem}
+header h1{font-size:.75rem}
 .gr,.heat td small{font-size:.6875rem}
-.kpi.big b{font-size:2rem}
+.kpi.big b{font-size:1.75rem}
 .fab{font-size:1.875rem}
 h2{font-size:1.0625rem}
 </style>
@@ -1737,7 +1737,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.31",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.32",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
