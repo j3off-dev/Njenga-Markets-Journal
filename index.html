@@ -279,6 +279,139 @@ input,select,textarea{font-size:var(--fs-body)}
 @media(min-width:701px) and (max-width:820px){
  header .tools #newb{display:inline-flex!important;align-items:center;width:auto;height:34px;padding:0 12px;margin-right:2px;border-radius:8px;font-size:var(--fs-micro);font-weight:600;background:var(--gold)!important;color:var(--navy)!important;border-color:color-mix(in srgb, var(--gold) 65%, var(--cream))!important}
 }
+/* ================= Apple-like design layer (NM design language) ================= */
+:root{
+  --ease:cubic-bezier(.32,.72,0,1);
+  --r-panel:24px;--r-card:13px;
+  --shadow-panel:0 10px 30px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.05);
+  --rim:inset 0 1px 0 rgba(255,255,255,.7);
+  --bg:#F2F2F7;--panel:#FFFFFF;--field:#E9E9EE;--line:rgba(60,60,67,.16);
+  --ink:#1C1C1E;--mute:#636366;
+  --gold:#C5A66B;--gi:#795900;
+  --win:#1E7A34;--loss:#C70012;--be:#795900;
+  --brand:#C5A66B;--on:#1C1C1E;
+  --navy:#1C1C1E;--cream:#FFFFFF;
+  --hwin:#248A3D;--hloss:#D70015;--hneutral:#8E8E93;
+  --hbg:rgba(249,249,251,.85);--glass:rgba(255,255,255,.78);--glass-line:rgba(60,60,67,.18);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000000;--panel:#1C1C1E;--field:#141416;--line:#3A3A3C;
+  --ink:#F5F5F7;--mute:#98989D;
+  --gold:#E2C16B;--gi:#E2C16B;
+  --win:#30D158;--loss:#FF453A;--be:#E2C16B;
+  --brand:#E2C16B;--on:#000000;
+  --navy:#000000;--cream:#F5F5F7;
+  --hwin:#30D158;--hloss:#FF453A;--hneutral:#8E8E93;
+  --hbg:rgba(0,0,0,.82);--glass:rgba(28,28,30,.75);--glass-line:rgba(255,255,255,.12);
+  --shadow-panel:0 20px 40px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5);
+  --rim:inset 0 1px 0 rgba(255,255,255,.06);
+}}
+:root[data-theme="dark"]{
+  --bg:#000000;--panel:#1C1C1E;--field:#141416;--line:#3A3A3C;
+  --ink:#F5F5F7;--mute:#98989D;
+  --gold:#E2C16B;--gi:#E2C16B;
+  --win:#30D158;--loss:#FF453A;--be:#E2C16B;
+  --brand:#E2C16B;--on:#000000;
+  --navy:#000000;--cream:#F5F5F7;
+  --hwin:#30D158;--hloss:#FF453A;--hneutral:#8E8E93;
+  --hbg:rgba(0,0,0,.82);--glass:rgba(28,28,30,.75);--glass-line:rgba(255,255,255,.12);
+  --shadow-panel:0 20px 40px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5);
+  --rim:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* --- typography --- */
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;transition:background-color .3s var(--ease),color .3s var(--ease)}
+h2{font-size:17px;font-weight:600;letter-spacing:-.02em}
+h3{letter-spacing:-.01em}
+.nvm,.nvt,.note{letter-spacing:0}
+
+/* --- app bar: menu-bar model, tinted glass, no blur on persistent chrome --- */
+header{background:var(--hbg);color:var(--ink);border-bottom:1px solid var(--glass-line);box-shadow:none!important}
+header h1{color:var(--ink)}
+header .tools button:not(#newb){color:var(--ink);border-radius:999px}
+header .tools #newb{border-radius:999px!important;border:0!important;background:var(--gold)!important;color:var(--on)!important;box-shadow:none!important;font-weight:600}
+header #sync{border:0;background:var(--field);border-radius:999px;color:var(--ink)}
+header #sync.warn{background:color-mix(in srgb,var(--gold) 22%,var(--field));color:var(--ink)}
+header #sync.err{background:color-mix(in srgb,var(--hloss) 18%,var(--field));color:var(--ink)}
+@media(hover:hover){
+  header .tools button:not(#newb):hover{background:var(--field)!important;color:var(--ink)!important}
+  header .tools #newb:hover{filter:brightness(1.03)}
+  header #sync:hover{background:var(--field)}
+}
+
+/* --- surfaces: flat squircles, specular rim, soft shadow, no border decoration --- */
+.panel,.kpi{background:var(--panel);border:1px solid transparent;box-shadow:var(--shadow-panel),var(--rim);corner-shape:squircle}
+.panel{border-radius:var(--r-panel)}
+.kpi{border-radius:20px}
+.kpi.big{background:var(--ink);color:var(--bg);border-radius:20px}
+.jcard{background:var(--field);border-radius:var(--r-card)}
+.editbar{border-radius:14px}
+
+/* --- controls: capsules with press feedback --- */
+button,.mini,.chip{transition:transform .18s var(--ease),background-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease)}
+button{border-radius:999px;border:1px solid transparent;background:var(--field);color:var(--ink)}
+button:active{transform:scale(.97)}
+.mini{background:var(--field);border:0;border-radius:999px;color:var(--ink)}
+.mini.go,.primary{background:var(--gold);color:var(--on);border:0}
+.x,.ic,.nowb,.rrq button,.updchk{border-radius:999px}
+input,select,textarea{background:var(--field);border:1px solid transparent;border-radius:12px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background-color .18s var(--ease)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent)}
+.chips button{background:var(--field);border:0;border-radius:999px}
+.chips button.on{background:var(--gold);color:var(--on)}
+
+/* --- segmented controls with a sliding thumb --- */
+.seg,.pseg,.csseg{position:relative;display:flex;gap:0;padding:3px;background:var(--field);border:0;border-radius:999px}
+.seg button,.pseg button,.csseg button{position:relative;z-index:1;flex:1;background:transparent!important;border:0!important;border-radius:999px;color:var(--mute);min-height:34px;box-shadow:none!important}
+.seg button.on,.pseg button.on,.csseg button.on{color:var(--ink);font-weight:600;background:transparent!important}
+.seg button.on[data-v="Win"]{color:var(--win)}
+.seg button.on[data-v="Loss"]{color:var(--loss)}
+.seg button.on[data-v="B.E"]{color:var(--be)}
+.seg[data-thumb]:before,.pseg[data-thumb]:before,.csseg[data-thumb]:before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--seg-count,3));border-radius:999px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);transform:translateX(calc(var(--seg-index,0)*100%));transition:transform .25s var(--ease)}
+
+/* --- tables and pills --- */
+th{color:var(--mute);font-weight:500;border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid var(--line)}
+.pos{border-radius:999px}
+.tag{border:0;background:var(--field);border-radius:999px}
+.pill{border:0;background:var(--field);color:var(--mute);border-radius:999px}
+.pill:before{background:var(--hneutral)}
+.pill.ok:before{background:var(--hwin)}
+.pill.warn:before{background:var(--gold)}
+.pill.err:before{background:var(--hloss)}
+
+/* --- tab bar --- */
+.tabs{border-bottom:1px solid var(--line)}
+@media(max-width:820px){
+  .tabs{background:var(--hbg);border-top:1px solid var(--glass-line);border-bottom:0}
+  .tabs button{color:var(--mute)}
+  .tabs button.on{color:var(--gold);border-top-color:transparent!important}
+}
+
+/* --- dialogs, overlays, toasts --- */
+.drawer{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r-panel);box-shadow:0 30px 80px rgba(0,0,0,.35),var(--rim)}
+.bd{background:rgba(0,0,0,.3)}
+.lb{background:rgba(0,0,0,.5)}
+.toast{background:var(--glass);color:var(--ink);border:1px solid var(--glass-line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.toast.warn{border-color:color-mix(in srgb,var(--loss) 45%,transparent)}
+.tip{background:var(--ink);color:var(--bg);border-radius:10px}
+.fab{border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(max-width:820px){.drawer{border-radius:24px 24px 0 0}}
+
+/* --- glass only where it is transient, never on coarse pointers --- */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .drawer,.nvc,.cmdc,.toast{-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+  @media(pointer:coarse){
+    .drawer,.nvc,.cmdc,.toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--panel)}
+  }
+}
+
+/* --- motion: short, liquid easing --- */
+@keyframes pgin{from{opacity:0;transform:translateY(4px) scale(.995)}to{opacity:1;transform:none}}
+.pg:not([hidden]){animation:pgin .28s var(--ease)}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
 </style>
 </head>
 <body class="booting">
@@ -616,13 +749,13 @@ function imgSrc(u){u=String(u||"").trim();if(/^data:image\/(?:png|jpe?g|webp);ba
 function shotSrc(t,ik,lk){return t[ik]||imgSrc(t[lk])}
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.hasAttribute("data-ext"))t.classList.add("bad")},true);
 function opts(el,arr,sel){el.innerHTML=arr.map(function(x){return'<option'+(x===sel?" selected":"")+'>'+esc(x)+'</option>'}).join("")}
-function paintForm(){var f=$("f");opts(f.pair,S.pairs,f.pair.value||S.last.pair);opts(f.strat,S.strats,f.strat.value||S.last.strat);var mv=f.model.value||"";f.model.innerHTML='<option value="">\u2014</option>'+S.models.map(function(x){return'<option'+(x===mv?" selected":"")+'>'+esc(x)+'</option>'}).join("");
+function segIndex(g){var ix=-1;[].forEach.call(g.children,function(b,i){if(b.classList.contains("on"))ix=i});g.style.setProperty("--seg-index",ix<0?0:ix);g.style.setProperty("--seg-count",g.children.length);if(ix<0)g.removeAttribute("data-thumb");else g.setAttribute("data-thumb","1")}function paintForm(){var f=$("f");opts(f.pair,S.pairs,f.pair.value||S.last.pair);opts(f.strat,S.strats,f.strat.value||S.last.strat);var mv=f.model.value||"";f.model.innerHTML='<option value="">\u2014</option>'+S.models.map(function(x){return'<option'+(x===mv?" selected":"")+'>'+esc(x)+'</option>'}).join("");
  $("accs").innerHTML=S.accs.map(function(a){return'<button type="button" data-a="'+esc(a)+'" class="'+(F.acc.indexOf(a)>-1?"on":"")+'">'+esc(a)+'</button>'}).join("");
  var lc=lastCommit(),rmd=$("pmarem");rmd.hidden=!lc||!!editId;if(lc&&!editId)rmd.innerHTML="<small>From your last PMA, your commitment</small><br><b>"+esc(lc.pa)+"</b>";
  $("moods").innerHTML=S.moods.map(function(m){return'<button type="button" data-mo="'+esc(m)+'" class="'+(F.mood.indexOf(m)>-1?"on":"")+'">'+esc(m)+"</button>"}).join("");
  var pr=S.play[f.strat.value]||[];$("chkw").hidden=!pr.length;$("chk").innerHTML=pr.map(function(r){return'<button type="button" data-ck="'+esc(r)+'" class="'+(F.chk.indexOf(r)>-1?"on":"")+'">'+esc(r)+"</button>"}).join("");var tsk=topSkipped();$("chknote").textContent=tsk&&pr.indexOf(tsk)>-1?"Most skipped historically: "+tsk:"";
  $("mists").innerHTML=S.mistakes.map(function(m){return'<button type="button" data-m="'+esc(m)+'" class="'+(F.mist.indexOf(m)>-1?"on":"")+'">'+esc(m)+"</button>"}).join("");
- document.querySelectorAll(".seg").forEach(function(g){[].forEach.call(g.children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===F[g.getAttribute("data-k")])})});
+ document.querySelectorAll(".seg").forEach(function(g){[].forEach.call(g.children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===F[g.getAttribute("data-k")])});segIndex(g)});
  $("confs").innerHTML=S.confs.map(function(c){return'<button type="button" data-c="'+esc(c)+'" class="'+(F.conf.indexOf(c)>-1?"on":"")+'">'+esc(c)+"</button>"}).join("");
  var L=[["pairs","Pairs","EURUSD"],["accs","Accounts","FTMO 25K"],["strats","Strategies","30M B & R"],["confs","Confluences","Liquidity Sweep"],["models","Entry models","Breaker entry"],["mistakes","Mistakes","FOMO entry"],["moods","Emotions","Calm"],["pmaKeep","PMA: what worked","Patient entry"],["pmaFix","PMA: what to fix","Chased price"]];
  $("lists").innerHTML=L.map(function(x){return'<div><b style="width:100%">'+x[1]+'</b>'+S[x[0]].map(function(v){return'<span class="tag">'+esc(v)+' <button class="x" data-rm="'+x[0]+'" data-v="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button></span>'}).join("")+
@@ -1100,7 +1233,7 @@ $("cal").addEventListener("click",function(e){var b=e.target.closest("button");i
  if(b.hasAttribute("data-cal")){var m=CAL.m+ +b.getAttribute("data-cal"),y=CAL.y;if(m<1){m=12;y--}if(m>12){m=1;y++}CAL={y:y,m:m};extras()}
 });
 function extras(){var all0=sorted(),sc=all0.filter(inScope),done=sc.filter(function(t){return t.out});
- [].forEach.call(document.querySelectorAll("#per button"),function(b){b.classList.toggle("on",b.getAttribute("data-per")===VF.per)});
+ [].forEach.call(document.querySelectorAll("#per button"),function(b){b.classList.toggle("on",b.getAttribute("data-per")===VF.per)});segIndex(document.getElementById("per"));
  $("vacc").innerHTML='<option value="All">All accounts</option>'+S.accs.map(function(a){return'<option value="'+esc(a)+'"'+(a===VF.acc?" selected":"")+">"+esc(a)+"</option>"}).join("");
  var op=all0.filter(function(t){return!t.out}),ob=$("openbar");
  if(!op.length)ob.hidden=true;else{ob.hidden=false;ob.className="panel openbar";ob.innerHTML='<div class="olab">'+op.length+" open trade"+(op.length>1?"s":"")+"</div>"+op.map(function(t){return'<div class="orow"><span class="dot"></span><b>'+esc(t.pair)+"</b> "+t.pos+" \u00B7 "+esc(t.acc.join(", "))+" \u00B7 "+fmtDate(t.date)+(t.en?" from "+t.en+'<span class="el" data-since="'+esc(t.date+"T"+t.en)+'"></span>':"")+'<span class="grow"></span><button type="button" class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button type="button" class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button type="button" class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button><button type="button" class="ic" data-edit="'+t.id+'" aria-label="Edit trade">\u270E</button></div>'}).join("")}paintEls();
@@ -1133,14 +1266,14 @@ function drawIns(done){var el=$("ins");
  var h=[best(function(t){return t.strat?[t.strat]:[]},"Strategy"),best(function(t){return[t.pair]},"Pair"),best(function(t){return[dayOf(t.date)]},"Weekday"),best(function(t){return t.conf||[]},"Confluence"),best(function(t){return t.en?[t.en.slice(0,2)+":00"]:[]},"Entry hour"),best(function(t){return t.acc},"Account"),best(function(t){return t.model?[t.model]:[]},"Entry model")].join("");
  el.innerHTML=h||"<li>Not enough variety yet to compare.</li>"}
 function isDark(){var a=document.documentElement.getAttribute("data-theme");return a?a==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
-function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")}
-try{var th0=localStorage.getItem("lej.theme");if(th0)applyTheme(th0)}catch(e){}
+function syncThemeMeta(){var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",isDark()?"#000000":"#F9F9FB")}function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");syncThemeMeta()}
+try{var th0=localStorage.getItem("lej.theme");if(th0)applyTheme(th0)}catch(e){}syncThemeMeta();
 $("theme").onclick=function(){var cur=document.documentElement.getAttribute("data-theme"),dark=cur?cur==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),n=dark?"light":"dark";applyTheme(n);try{localStorage.setItem("lej.theme",n)}catch(e){}render()};
 $("newb").onclick=$("fab").onclick=function(){if(editId)stopEdit();openDrawer()};
 $("dclose").onclick=closeDrawer;
 $("bd").onclick=function(){if(!$("csheet").hidden){closeClose();return}closeDrawer()};
 var CLOSEID=null,COUT="";
-function closeWarn(){var el=$("creswarn");if(!el)return;var v=$("cf").elements.namedItem("cres").value.trim(),x=v===""?null:+v,msg="";if(COUT==="Win"&&x!==null&&x<0)msg="Win with negative R? Check the outcome or the number.";else if(COUT==="Loss"&&x!==null&&x>0)msg="Loss with positive R? Check the outcome or the number.";else if(COUT==="B.E"&&x!==null&&x!==0)msg="B.E is usually 0 R.";el.hidden=!msg;el.textContent=msg}function paintClose(){[].forEach.call($("csout").children,function(b){b.classList.toggle("on",b.getAttribute("data-cv")===COUT)})}
+function closeWarn(){var el=$("creswarn");if(!el)return;var v=$("cf").elements.namedItem("cres").value.trim(),x=v===""?null:+v,msg="";if(COUT==="Win"&&x!==null&&x<0)msg="Win with negative R? Check the outcome or the number.";else if(COUT==="Loss"&&x!==null&&x>0)msg="Loss with positive R? Check the outcome or the number.";else if(COUT==="B.E"&&x!==null&&x!==0)msg="B.E is usually 0 R.";el.hidden=!msg;el.textContent=msg}function paintClose(){[].forEach.call($("csout").children,function(b){b.classList.toggle("on",b.getAttribute("data-cv")===COUT)});segIndex($("csout"))}
 function openClose(id,o){var t=S.trades.filter(function(x){return String(x.id)===String(id)})[0];if(!t)return;CLOSEID=t.id;COUT=o||"";
  $("csinfo").textContent=t.pair+" "+t.pos+" \u00B7 "+fmtDate(t.date)+(t.en?" \u00B7 in "+t.en:"")+" \u00B7 plan "+t.rr+" RR";
  var cf=$("cf"),n=new Date();
@@ -1395,7 +1528,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.18",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.19",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
