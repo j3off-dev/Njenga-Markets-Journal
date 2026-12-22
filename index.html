@@ -601,6 +601,8 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
   .kpis{gap:16px}
 }
 
+/* ================= pass 7: inline validation ================= */
+.bad, .bad input, input.bad, select.bad, textarea.bad{border-color:var(--loss)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--loss) 18%,transparent)!important}
 </style>
 </head>
 <body class="booting">
@@ -968,16 +970,17 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(b.hasAttribute("data-close")){openClose(b.getAttribute("data-close"),b.getAttribute("data-o"));return}
 });
 $("f").addEventListener("submit",function(e){e.preventDefault();var f=e.target;
- if(!F.acc.length){say("Pick at least one trading account.");return}
- if(F.out==="Win"&&!(+f.rr.value>0)&&f.res.value===""){say("Enter the RR or the actual Result R for a winning trade.");return}
- var te=normT(f.en.value),tx=normT(f.ex.value);if(te===null||tx===null){say("Enter times in 24-hour format, e.g. 16:30.");return}
- var hl=f.hlink.value.trim(),ll=f.llink.value.trim();if((hl&&!safeUrl(hl))||(ll&&!safeUrl(ll))){say("Enter screenshot links that start with http:// or https://");return}
+ $("accs").classList.remove("bad");["rr","res","en","ex","hlink","llink"].forEach(function(k){var e=f.elements.namedItem(k);if(e){e.classList.remove("bad");e.removeAttribute("aria-invalid")}});
+ if(!F.acc.length){$("accs").classList.add("bad");say("Pick at least one trading account.");return}
+ if(F.out==="Win"&&!(+f.rr.value>0)&&f.res.value===""){["rr","res"].forEach(function(k){var e=f.elements.namedItem(k);e.classList.add("bad");e.setAttribute("aria-invalid","true")});say("Enter the RR or the actual Result R for a winning trade.");return}
+ var te=normT(f.en.value),tx=normT(f.ex.value);if(te===null||tx===null){["en","ex"].forEach(function(k){var e=f.elements.namedItem(k);e.classList.add("bad");e.setAttribute("aria-invalid","true")});say("Enter times in 24-hour format, e.g. 16:30.");return}
+ var hl=f.hlink.value.trim(),ll=f.llink.value.trim();if((hl&&!safeUrl(hl))||(ll&&!safeUrl(ll))){["hlink","llink"].forEach(function(k){var e=f.elements.namedItem(k);if(e&&e.value.trim()&&!safeUrl(e.value.trim())){e.classList.add("bad");e.setAttribute("aria-invalid","true")}});say("Enter screenshot links that start with http:// or https://");return}
  var t={id:newId(),n:Date.now(),date:f.date.value,pair:f.pair.value,pos:F.pos,acc:F.acc.slice(),strat:f.strat.value,rr:f.rr.value===""?0:+f.rr.value,en:te,ex:tx,out:F.out,held:"",sess:sessionOf(f.date.value,te),setup:f.setup.value.trim(),rem:f.rem.value.trim(),conf:F.conf.slice(),htf:f.htf.value.trim(),ltf:f.ltf.value.trim(),model:f.model.value,hlink:safeUrl(hl),llink:safeUrl(ll),hshot:f.hshot.value,shot:f.shot.value,plan:F.plan,mist:F.mist.slice(),grade:F.grade,mood:F.mood.slice(),chk:F.chk.slice(),chkn:(S.play[f.strat.value]||[]).length,chkr:(S.play[f.strat.value]||[]).slice(),peak:f.peak.value===""?"":+f.peak.value,res:f.res.value===""?"":+f.res.value};
  t.held=held(t.en,t.ex);var jl=byteLen(JSON.stringify(t));if(jl>900*1024&&!confirm("This trade is "+fmtB(jl)+" with its screenshots. The cloud limit is about 1 MB per trade, so it may fail to sync. Save it anyway?"))return;clearDraft();
  if(editId){var ix=-1;S.trades.forEach(function(x,i){if(x.id===editId)ix=i});if(ix>-1){t.id=editId;t.n=S.trades[ix].n;if(S.trades[ix].rev)t.rev=S.trades[ix].rev;["pk","pf","pw","pd","pa","pr","pg","pt","ps","exd","chkr"].forEach(function(k){if(S.trades[ix][k]!=null)t[k]=S.trades[ix][k]});if(t.exd)t.held=heldD(t.date,t.en,t.exd,t.ex);S.trades[ix]=t}else S.trades.push(t);save();stopEdit();closeDrawer();toast("Trade updated");render();return}
  S.trades.push(t);S.last={acc:F.acc.slice(),strat:t.strat,rr:t.rr,pair:t.pair,pos:t.pos,model:t.model};save();
  f.en.value="";f.ex.value="";f.setup.value="";f.rem.value="";f.htf.value="";f.ltf.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.peak.value="";f.res.value="";$("moref").open=false;F.conf=[];var again=logAnother;logAnother=false;if(again){toast("Trade logged. Ready for the next one.","ok");paintForm();render();try{f.elements.namedItem("pair").focus()}catch(e){}}else{closeDrawer();toast("Trade logged");paintForm();render()}});
-function resWarn(){var el=$("reswarn");if(!el)return;var v=$("f").elements.namedItem("res").value.trim(),x=v===""?null:+v,msg="";if(F.out==="Win"&&x!==null&&x<0)msg="You marked this a Win but Result R is negative ("+x+" R). Check the outcome or the number.";else if(F.out==="Loss"&&x!==null&&x>0)msg="You marked this a Loss but Result R is positive (+"+x+" R). Check the outcome or the number.";else if(F.out==="B.E"&&x!==null&&x!==0)msg="B.E trades usually have 0 R.";el.hidden=!msg;el.innerHTML=msg?esc(msg)+(F.out==="B.E"?" <button type=\"button\" class=\"mini\" data-res0=\"1\">Set 0 R</button>":F.out==="Win"?" <button type=\"button\" class=\"mini\" data-resfix=\"Loss\">Change to Loss</button>":F.out==="Loss"?" <button type=\"button\" class=\"mini\" data-resfix=\"Win\">Change to Win</button>":""):""}$("f").addEventListener("input",function(){saveDraft();resWarn()});$("f").addEventListener("change",saveDraft);$("f").addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))saveDraft()});
+function resWarn(){var el=$("reswarn");if(!el)return;var v=$("f").elements.namedItem("res").value.trim(),x=v===""?null:+v,msg="";if(F.out==="Win"&&x!==null&&x<0)msg="You marked this a Win but Result R is negative ("+x+" R). Check the outcome or the number.";else if(F.out==="Loss"&&x!==null&&x>0)msg="You marked this a Loss but Result R is positive (+"+x+" R). Check the outcome or the number.";else if(F.out==="B.E"&&x!==null&&x!==0)msg="B.E trades usually have 0 R.";el.hidden=!msg;el.innerHTML=msg?esc(msg)+(F.out==="B.E"?" <button type=\"button\" class=\"mini\" data-res0=\"1\">Set 0 R</button>":F.out==="Win"?" <button type=\"button\" class=\"mini\" data-resfix=\"Loss\">Change to Loss</button>":F.out==="Loss"?" <button type=\"button\" class=\"mini\" data-resfix=\"Win\">Change to Win</button>":""):""}$("f").addEventListener("input",function(e){saveDraft();resWarn();if(e.target&&e.target.classList){e.target.classList.remove("bad");e.target.removeAttribute("aria-invalid")}});$("f").addEventListener("change",saveDraft);$("f").addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))saveDraft()});
 $("subn").onclick=function(){if(editId){$("f").requestSubmit();return}logAnother=true;$("f").requestSubmit()};
 
 /* ---------- render ---------- */
@@ -1483,8 +1486,8 @@ $("fbar").addEventListener("click",function(e){var b=e.target.closest("button");
 $("vacc").addEventListener("change",function(){VF.acc=this.value;render()});
 $("vfrom").addEventListener("change",function(){VF.from=this.value;render()});$("vto").addEventListener("change",function(){VF.to=this.value;render()});
 $("vmodel").addEventListener("change",function(){VF.model=this.value;render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.hasAttribute("data-pg"))return;VF.pg=b.getAttribute("data-pg");try{localStorage.setItem("lej.pg",VF.pg)}catch(x){}showPg();window.scrollTo(0,0)});
-$("q").addEventListener("input",render);$("tfilters").addEventListener("change",function(e){var s=e.target;if(!s.id)return;var m={"tf-strat":"tstrat","tf-out":"tout","tf-sess":"tsess","tf-mist":"tmist","tf-conf":"tconf"};if(m[s.id]){VF[m[s.id]]=s.value;render()}});$("tf-clear").onclick=function(){VF.tstrat=VF.tout=VF.tsess=VF.tmist=VF.tconf="";render()};
+var scrollMem={};$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.hasAttribute("data-pg"))return;var np=b.getAttribute("data-pg"),same=np===VF.pg;scrollMem[VF.pg]=window.scrollY;VF.pg=np;try{localStorage.setItem("lej.pg",VF.pg)}catch(x){}showPg();window.scrollTo(0,same?0:(scrollMem[np]||0))});
+var QT=0;$("q").addEventListener("input",function(){clearTimeout(QT);QT=setTimeout(render,150)});$("tfilters").addEventListener("change",function(e){var s=e.target;if(!s.id)return;var m={"tf-strat":"tstrat","tf-out":"tout","tf-sess":"tsess","tf-mist":"tmist","tf-conf":"tconf"};if(m[s.id]){VF[m[s.id]]=s.value;render()}});$("tf-clear").onclick=function(){VF.tstrat=VF.tout=VF.tsess=VF.tmist=VF.tconf="";render()};
 $("tb").addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("[data-nv]");if(c)openNv(c.getAttribute("data-nv"))});
 $("nv").addEventListener("click",function(e){var t=e.target;if(t===this||t.id==="nvx"){saveRev();this.hidden=true;return}
  var g=t.closest("[data-nvgo]");if(g){nvGo(+g.getAttribute("data-nvgo"));return}
@@ -1715,7 +1718,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.27",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.28",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
