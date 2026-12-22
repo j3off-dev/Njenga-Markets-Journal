@@ -1,0 +1,66 @@
+/* Njenga Markets - shared typography (SF Pro / SF Mono, served locally).
+   These are Apple system typefaces for this personal desk only; do not
+   redistribute them.
+
+   Use: paste this whole block at the END of the journal's inline <style>
+   (so it wins over the earlier font-family rules), or link this file after it:
+
+     <link rel="stylesheet" href="fonts/sf/njenga-fonts.css">
+
+   SF Pro is a variable face (100-900) with optical sizing. SF Mono ships in
+   400/500/600. */
+
+@font-face {
+  font-family: "SF Pro";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("SF-Pro.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("SFMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("SFMono-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("SFMono-Semibold.woff2") format("woff2");
+}
+
+:root {
+  /* Same tokens NM Terminal uses. */
+  --sans: "SF Pro", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --num: "SF Pro", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+
+  /* Journal tokens, re-pointed at the local faces. */
+  --font-body: var(--sans);
+  --font-display: var(--sans);
+}
+
+body {
+  font-family: var(--sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.011em;
+}
+h1, h2, h3, .motto, .tt, .nvg h3, .nvc h3, .setsec summary { font-family: var(--font-display); }
+
+/* Technical micro text and code stay monospaced. */
+code, pre, kbd, samp, .mono { font-family: var(--mono); }
+
+/* Numbers: one face, tabular figures, so columns do not jitter as values change.
+   Add .tnum to any numeric cell that is missing from this list. */
+.stat, .metric, .score, table td, .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
