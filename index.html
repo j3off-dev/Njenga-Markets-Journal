@@ -463,6 +463,45 @@ header{background:var(--hbg);-webkit-backdrop-filter:saturate(180%) blur(20px);b
   header .tools button:not(#newb){min-width:var(--tap);min-height:var(--tap)}
 }
 
+/* ================= HIG pass 2: radius system, native chrome, states, accessibility ================= */
+:root{--r-pill:999px;--r-panel:24px;--r-card:16px;--r-field:10px}
+
+/* one radius system */
+button,.mini,.tag,.pos,.pill,.chips button,.seg,.pseg,.csseg,.rrq button,.nowb,.x,.ic{border-radius:var(--r-pill)}
+input,select,textarea{border-radius:var(--r-field)}
+.jcard{border-radius:var(--r-card)}
+
+/* native chrome off: SF-style select chevron */
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+
+/* search field with a magnifier */
+input[type=search]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:11px center;padding-left:33px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+
+/* Apple-style checkbox, still a native input */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px;height:20px;min-height:20px;border-radius:6px;background:var(--field);border:1px solid var(--line);display:inline-grid;place-content:center;flex:none;transition:background-color .18s var(--ease),border-color .18s var(--ease)}
+input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
+
+/* states */
+button{user-select:none;-webkit-user-select:none}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+@media(hover:hover){
+  .mini:hover{background:color-mix(in srgb,var(--ink) 7%,var(--field))}
+  .jrec:hover{background:var(--field)}
+  .x:hover{color:var(--loss)}
+  .tabs button:hover{color:var(--ink)}
+  .rec:hover{background:var(--field)}
+}
+.drawer,.nvc,.cmdc{overscroll-behavior:contain}
+
+/* Increased Contrast support */
+@media(prefers-contrast:more){
+  :root{--line:color-mix(in srgb,var(--ink) 38%,transparent)}
+  header,.tabs,.drawer,.nvc,.cmdc,.toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}
+  .panel,.kpi{box-shadow:none,var(--rim)}
+}
+
 </style>
 </head>
 <body class="booting">
@@ -1579,7 +1618,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.20",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.21",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
