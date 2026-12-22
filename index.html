@@ -611,6 +611,17 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
 @media(min-width:821px){.filterbar select{font-size:var(--fs-label)}}
 .filters select,.filters button{height:36px}
 
+/* ================= pass 9: scalable type (Dynamic Type) ================= */
+html{font-size:100%}
+:root{--fs-micro:.75rem;--fs-label:.8125rem;--fs-row:.9375rem;--fs-body:.9375rem;--fs-title:1.0625rem;--fs-stat:1.375rem;--fs-stat-lg:1.5rem;--fs-stat-xl:clamp(1.625rem,3.2vw,2rem);--fs-score:clamp(1.75rem,4vw,2.125rem)}
+.pgt{font-size:1.625rem}
+@media(max-width:820px){.pgt{font-size:2.125rem}}
+.tabs button{font-size:.6875rem}
+header h1{font-size:.6875rem}
+.gr,.heat td small{font-size:.6875rem}
+.kpi.big b{font-size:2rem}
+.fab{font-size:1.875rem}
+h2{font-size:1.0625rem}
 </style>
 </head>
 <body class="booting">
@@ -649,7 +660,7 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
     <div class="lab full">Trading accounts<div class="chips" id="accs"></div></div>
     <details class="mored" id="moref">
       <summary>More details <span class="note">context, plan, mistakes, grade, emotions</span></summary>
-      <div class="moregrid">
+      <div class="moregrid"><label>Exit date<input name="exd" type="date" aria-label="Exit date"><span class="note" style="margin:0">Only if the trade closed on another day.</span></label>
     <div class="storygrid">
       <div class="story"><span class="tt">HTF</span><label>Context and narrative<textarea name="htf" rows="4" placeholder="Bias, key levels, where price is drawing to…"></textarea></label><label>Screenshot link or paste an image<input name="hlink" type="url" inputmode="url" placeholder="https://www.tradingview.com/x/…" data-paste="hshot"></label><input type="hidden" name="hshot"><img class="shotprev" id="hshotp" hidden alt="HTF screenshot"></div>
       <div class="story"><span class="tt">LTF</span><label>Context and narrative<textarea name="ltf" rows="4" placeholder="Entry trigger, confirmation, invalidation…"></textarea></label><label>Screenshot link or paste an image<input name="llink" type="url" inputmode="url" placeholder="https://www.tradingview.com/x/…" data-paste="shot"></label><input type="hidden" name="shot"><img class="shotprev" id="shotp" hidden alt="LTF screenshot"></div>
@@ -755,7 +766,7 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
   <div class="panel"><h2>Net R by month</h2><div id="mbars"></div></div>
 </section>
 <section class="cols">
-  <div class="panel"><h2>Trading accounts</h2><div class="tw" id="t-acc"></div></div>
+  <div class="panel"><h2>Trading accounts</h2><div class="tw" id="t-acc"></div><p class="note">A trade placed on several accounts counts in each.</p></div>
   <div class="panel"><h2>Assets</h2><div class="tw" id="t-pair"></div></div></section><section class="cols"><div class="panel"><h2>Result distribution</h2><div id="rdist"></div></div><div class="panel"><h2>Month to month</h2><div id="cmp"></div></div>
 </section>
 
@@ -805,7 +816,7 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
 <details class="setsec"><summary>Cloud sync (Firebase)</summary>
 <p class="note" id="fbstate" style="margin:0 0 10px"></p>
 <label>Firebase config<textarea id="fbcfg" rows="7" spellcheck="false" placeholder="apiKey: &quot;…&quot;,&#10;authDomain: &quot;…&quot;,&#10;projectId: &quot;…&quot;,&#10;appId: &quot;…&quot;"></textarea></label>
-<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbsync">Sync now</button><button type="button" id="fbrec">Reconnect</button><button type="button" id="fbdiag">Copy diagnostics</button><button type="button" id="exp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="cim">Import CSV</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
+<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbcopy" hidden>Copy config</button><button type="button" id="fbsync">Sync now</button><button type="button" id="fbrec">Reconnect</button><button type="button" id="fbdiag">Copy diagnostics</button><button type="button" id="exp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="cim">Import CSV</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
 <details><summary>Setup steps</summary>
 <ol>
 <li>Go to console.firebase.google.com and create a project (you can turn Analytics off).</li>
@@ -901,11 +912,11 @@ var editId=null,logAnother=false;
 function startEdit(id){var t=S.trades.filter(function(x){return String(x.id)===id})[0];if(!t)return;editId=t.id;var f=$("f");
  F.pos=t.pos;F.out=t.out;F.acc=t.acc.slice();F.conf=(t.conf||[]).slice();F.plan=t.plan||"";F.mist=(t.mist||[]).slice();F.grade=t.grade||"";F.mood=(t.mood||[]).slice();F.chk=(t.chk||[]).slice();F.mist.forEach(function(m){if(S.mistakes.indexOf(m)<0)S.mistakes.push(m)});
  if(S.pairs.indexOf(t.pair)<0)S.pairs.push(t.pair);if(t.strat&&S.strats.indexOf(t.strat)<0)S.strats.push(t.strat);
- if(t.model&&S.models.indexOf(t.model)<0)S.models.push(t.model);paintForm();f.date.value=t.date;f.pair.value=t.pair;f.strat.value=t.strat;f.rr.value=t.rr;f.en.value=t.en||"";f.ex.value=t.ex||"";f.setup.value=t.setup||"";f.rem.value=t.rem||"";f.htf.value=t.htf||"";f.ltf.value=t.ltf||"";f.hlink.value=t.hlink||"";f.llink.value=t.llink||"";f.hshot.value=t.hshot||"";f.shot.value=t.shot||"";f.model.value=t.model||"";f.peak.value=(t.peak===""||t.peak==null)?"":t.peak;f.res.value=(t.res===""||t.res==null)?"":t.res;$("moref").open=!!(t.htf||t.ltf||t.hlink||t.llink||t.plan||(t.mist&&t.mist.length)||t.grade||(t.peak!==""&&t.peak!=null)||(t.mood&&t.mood.length)||(t.chk&&t.chk.length)||t.setup||t.rem);
+ if(t.model&&S.models.indexOf(t.model)<0)S.models.push(t.model);paintForm();f.date.value=t.date;f.pair.value=t.pair;f.strat.value=t.strat;f.rr.value=t.rr;f.en.value=t.en||"";f.ex.value=t.ex||"";f.setup.value=t.setup||"";f.rem.value=t.rem||"";f.htf.value=t.htf||"";f.ltf.value=t.ltf||"";f.hlink.value=t.hlink||"";f.llink.value=t.llink||"";f.hshot.value=t.hshot||"";f.shot.value=t.shot||"";f.model.value=t.model||"";f.peak.value=(t.peak===""||t.peak==null)?"":t.peak;f.res.value=(t.res===""||t.res==null)?"":t.res;f.elements.namedItem("exd").value=t.exd||"";$("moref").open=!!(t.htf||t.ltf||t.hlink||t.llink||t.plan||(t.mist&&t.mist.length)||t.grade||(t.peak!==""&&t.peak!=null)||(t.mood&&t.mood.length)||(t.chk&&t.chk.length)||t.setup||t.rem);
  $("eb").textContent=fmtDate(t.date)+" \u00B7 "+t.pair+" "+t.pos;$("editbar").hidden=false;$("sub").textContent="Save changes";$("ft").textContent="Edit trade";
  paintForm();openDrawer()}
-function dupTrade(id){startEdit(id);editId=null;var f=$("f");F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.ex.value="";f.en.value="";f.rem.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";f.res.value="";f.date.value=today();$("editbar").hidden=true;$("sub").textContent="Add trade";$("ft").textContent="Log a trade";paintForm();toast("Duplicated. Adjust anything, then add.","ok")}
-function stopEdit(){editId=null;var f=$("f");f.en.value="";f.ex.value="";f.setup.value="";f.rem.value="";f.htf.value="";f.ltf.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";f.res.value="";F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.peak.value="";F.conf=[];F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";f.rr.value=S.last.rr;$("editbar").hidden=true;$("sub").textContent="Add trade";$("ft").textContent="Log a trade";paintForm();f.model.value=S.last.model||"";f.pair.value=S.last.pair;f.strat.value=S.last.strat;f.date.value=today();$("moref").open=false}
+function dupTrade(id){startEdit(id);editId=null;var f=$("f");F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.ex.value="";f.en.value="";f.rem.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";f.res.value="";f.elements.namedItem("exd").value="";f.date.value=today();$("editbar").hidden=true;$("sub").textContent="Add trade";$("ft").textContent="Log a trade";paintForm();toast("Duplicated. Adjust anything, then add.","ok")}
+function stopEdit(){editId=null;var f=$("f");f.en.value="";f.ex.value="";f.setup.value="";f.rem.value="";f.htf.value="";f.ltf.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";f.res.value="";F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.peak.value="";f.elements.namedItem("exd").value="";F.conf=[];F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";f.rr.value=S.last.rr;$("editbar").hidden=true;$("sub").textContent="Add trade";$("ft").textContent="Log a trade";paintForm();f.model.value=S.last.model||"";f.pair.value=S.last.pair;f.strat.value=S.last.strat;f.date.value=today();$("moref").open=false}
 var DRAFT_KEY="lej.draft",DT=null,draftToasted=false;
 function applyLast(){var f=$("f");F.acc=(S.last.acc||[]).slice();F.pos=S.last.pos||"Buy";if(S.last.rr!=null&&S.last.rr!=="")f.rr.value=S.last.rr;if(S.last.pair)f.pair.value=S.last.pair;if(S.last.strat)f.strat.value=S.last.strat;if(S.last.model)f.model.value=S.last.model}
 function sessionOf(date,time){if(!date||!time)return"";var d=new Date(date+"T"+time+":00");if(isNaN(d))return"";var h=d.getUTCHours();return h<7?"Asia":h<12?"London":h<16?"London/NY overlap":h<21?"New York":"Sydney"}
@@ -984,7 +995,7 @@ $("f").addEventListener("submit",function(e){e.preventDefault();var f=e.target;
  var te=normT(f.en.value),tx=normT(f.ex.value);if(te===null||tx===null){["en","ex"].forEach(function(k){var e=f.elements.namedItem(k);e.classList.add("bad");e.setAttribute("aria-invalid","true")});say("Enter times in 24-hour format, e.g. 16:30.");return}
  var hl=f.hlink.value.trim(),ll=f.llink.value.trim();if((hl&&!safeUrl(hl))||(ll&&!safeUrl(ll))){["hlink","llink"].forEach(function(k){var e=f.elements.namedItem(k);if(e&&e.value.trim()&&!safeUrl(e.value.trim())){e.classList.add("bad");e.setAttribute("aria-invalid","true")}});say("Enter screenshot links that start with http:// or https://");return}
  var t={id:newId(),n:Date.now(),date:f.date.value,pair:f.pair.value,pos:F.pos,acc:F.acc.slice(),strat:f.strat.value,rr:f.rr.value===""?0:+f.rr.value,en:te,ex:tx,out:F.out,held:"",sess:sessionOf(f.date.value,te),setup:f.setup.value.trim(),rem:f.rem.value.trim(),conf:F.conf.slice(),htf:f.htf.value.trim(),ltf:f.ltf.value.trim(),model:f.model.value,hlink:safeUrl(hl),llink:safeUrl(ll),hshot:f.hshot.value,shot:f.shot.value,plan:F.plan,mist:F.mist.slice(),grade:F.grade,mood:F.mood.slice(),chk:F.chk.slice(),chkn:(S.play[f.strat.value]||[]).length,chkr:(S.play[f.strat.value]||[]).slice(),peak:f.peak.value===""?"":+f.peak.value,res:f.res.value===""?"":+f.res.value};
- t.held=held(t.en,t.ex);var jl=byteLen(JSON.stringify(t));if(jl>900*1024&&!confirm("This trade is "+fmtB(jl)+" with its screenshots. The cloud limit is about 1 MB per trade, so it may fail to sync. Save it anyway?"))return;clearDraft();
+ var exd0=f.elements.namedItem("exd").value;t.exd=(exd0&&exd0!==t.date)?exd0:"";t.held=heldD(t.date,t.en,t.exd||t.date,t.ex);var jl=byteLen(JSON.stringify(t));if(jl>900*1024&&!confirm("This trade is "+fmtB(jl)+" with its screenshots. The cloud limit is about 1 MB per trade, so it may fail to sync. Save it anyway?"))return;clearDraft();
  if(editId){var ix=-1;S.trades.forEach(function(x,i){if(x.id===editId)ix=i});if(ix>-1){t.id=editId;t.n=S.trades[ix].n;if(S.trades[ix].rev)t.rev=S.trades[ix].rev;["pk","pf","pw","pd","pa","pr","pg","pt","ps","exd","chkr"].forEach(function(k){if(S.trades[ix][k]!=null)t[k]=S.trades[ix][k]});if(t.exd)t.held=heldD(t.date,t.en,t.exd,t.ex);S.trades[ix]=t}else S.trades.push(t);save();stopEdit();closeDrawer();toast("Trade updated");render();return}
  S.trades.push(t);S.last={acc:F.acc.slice(),strat:t.strat,rr:t.rr,pair:t.pair,pos:t.pos,model:t.model};save();
  f.en.value="";f.ex.value="";f.setup.value="";f.rem.value="";f.htf.value="";f.ltf.value="";f.hlink.value="";f.llink.value="";f.hshot.value="";f.shot.value="";F.out="";F.plan="";F.grade="";F.mist=[];F.mood=[];F.chk=[];f.peak.value="";f.res.value="";$("moref").open=false;F.conf=[];var again=logAnother;logAnother=false;if(again){toast("Trade logged. Ready for the next one.","ok");paintForm();render();try{f.elements.namedItem("pair").focus()}catch(e){}}else{closeDrawer();toast("Trade logged");paintForm();render()}});
@@ -1002,9 +1013,9 @@ var NVIDS=[],NVCUR="";
 function storyCell(t,k,ik,lk,cls){var x=t[k],im=shotSrc(t,ik,lk);if(!x&&!im&&!t[lk])return'<td class="'+cls+' nil">\u2013</td>';return'<td class="wrap '+cls+'" data-nv="'+t.id+'" style="cursor:pointer"><div class="sc">'+(im?'<img class="thumb" data-ext src="'+esc(im)+'" alt="">':"")+'<div class="ctx" title="'+esc(x||"")+'">'+(x?esc(x):"Screenshot")+"</div></div></td>"}
 var IC={nv:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',dup:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',ed:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',ln:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
 function ico(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+"</svg>"}
-function tradeRow(t){var url=/^https?:/.test(t.setup||""),oc=t.out==="Win"?"win":t.out==="Loss"?"loss":"be",
+function tradeRow(t){var mm=(t.out==="Win"&&rOf(t)<0)||(t.out==="Loss"&&rOf(t)>0),url=/^https?:/.test(t.setup||""),oc=t.out==="Win"?"win":t.out==="Loss"?"loss":"be",
  flag=(t.plan==="N"?'<span class="flag" title="Broke plan">!</span>':"")+((t.mist&&t.mist.length)?'<span class="flag" title="'+esc(t.mist.join(", "))+'">\u2691</span>':""),
- res=t.out?'<td class="c-res"><span class="res"><b class="'+oc+'">'+t.out+"</b>"+flag+"<small>"+rTxt(t)+(t.chkn?" \u00B7 "+(t.chk||[]).length+"/"+t.chkn+" rules":"")+"</small></span></td>":'<td class="c-res"><button class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button></td>';
+ res=t.out?'<td class="c-res"><span class="res"><b class="'+oc+'">'+t.out+"</b>"+flag+"<small>"+rTxt(t)+(mm?" (as "+(rOf(t)>0?"win":"loss")+")":"")+(t.chkn?" \u00B7 "+(t.chk||[]).length+"/"+t.chkn+" rules":"")+"</small></span></td>":'<td class="c-res"><button class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button></td>';
  return'<tr><td class="c-date"><b>'+dayOf(t.date).slice(0,3)+"</b> "+fmtDate(t.date)+(t.en?"<small>"+t.en+(t.ex?"\u2013"+t.ex:"")+(t.held?" \u00B7 "+t.held:"")+"</small>":"")+"</td>"
  +'<td class="c-trade"><b>'+esc(t.pair)+'</b> <span class="pos '+(t.pos==="Buy"?"buy":"sell")+'">'+t.pos+"</span></td>"
  +'<td class="c-acc wrap">'+esc(t.acc.join(", "))+"</td>"
@@ -1075,7 +1086,7 @@ function importCSV(text){
   var date=isoDate(cell(r,cDate)),pair=cell(r,cPair);
   if(!date||!pair){skipped++;continue}
   var acc=splitList(cell(r,cAcc));if(!acc.length)acc=["Imported"];
-  var strat=cell(r,cStrat),model=cell(r,cModel),en=tm(cell(r,cEn)),ex=tm(cell(r,cEx));
+  var strat=cell(r,cStrat),model=cell(r,cModel),en=normT(tm(cell(r,cEn)))||"",ex=normT(tm(cell(r,cEx)))||"";
   var rr=num(cell(r,cRR));if(isNaN(rr))rr=0;
   var rv=num(cell(r,cRes)),resV=isNaN(rv)?"":rv;
   var conf=splitList(cell(r,cConf)),mood=splitList(cell(r,cMood));
@@ -1518,7 +1529,7 @@ document.addEventListener("keydown",function(e){var tg=(e.target&&e.target.tagNa
 /* ---------- local save, lists ---------- */
 function setSync(t){var p=$("sync");p.textContent=t;p.title=t;p.setAttribute("aria-label",t);p.className="pill "+(/^(Saved on this device|Offline|Sync slow)/.test(t)?"warn":/^(Saved|Synced)/.test(t)?"ok":/^(Saving|Loading|Syncing|Connecting|Waiting)/.test(t)?"busy":"err")}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Browser storage is full, so this change is not saved on this device. Export a backup and remove some screenshots.","warn")}if(FB.uid)fbPush()}
-function sync(){if(FB.uid)fbDoPush()}
+
 function newId(){return"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function initSync(){document.body.classList.remove("booting");if(FB.cfg){fbInit();return}setSync("Saved on this device only")}
 /* ---------- cloud sync (private, per signed-in user) ---------- */
@@ -1540,7 +1551,7 @@ function stState(){var el=$("fbstate"),m,file=location.protocol==="file:",ls=0;
  else m="Signed in as "+(FB.email||"your Google account")+(FB.cfg&&FB.cfg.projectId?" ("+FB.cfg.projectId+")":"")+"."+(FB.ready?" Trades sync across your devices.":" Waiting for the database\u2026")+(FB.mode==="rest"?" Using the compatible connection.":"");
  if(!file&&FB.cfg&&FB.uid&&FB.err)m+=" Last error: "+errTxt(FB.err)+(FB.errMsg&&FB.errMsg!==FB.err?" ("+String(FB.errMsg).slice(0,140)+")":"")+".";
  if(!file&&FB.cfg&&FB.uid&&ls)m+=" Last sync: "+agoTxt(ls)+".";
- el.textContent=m;$("fbin").hidden=!FB.cfg||!!FB.uid||file;$("fbout").hidden=!FB.uid;$("fbclear").hidden=!FB.cfg}
+ el.textContent=m;$("fbin").hidden=!FB.cfg||!!FB.uid||file;$("fbout").hidden=!FB.uid;$("fbclear").hidden=$("fbcopy").hidden=!FB.cfg}
 function fbErr(e,fromRest){if(FB.mode==="rest"&&!fromRest)return;var c=(e&&e.code)||"unknown";FB.err=c;FB.errMsg=(e&&e.message)||"";FB.phase="error";clearTimeout(fbWatch);setSync("Sync failed: saved on this device");if(c==="permission-denied")toast("Firestore is refusing access. Check the security rules in Settings.","warn");else if(c==="unavailable"||c==="network")toast("Can't reach Firestore. Check your connection, VPN or ad blocker, or private DNS.","warn");else if(c&&c!=="unknown")toast("Sync error: "+errTxt(c),"warn");stState()}
 function fbAuthErr(e){var c=(e&&e.code)||"";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;toast(c==="auth/unauthorized-domain"?"Add this website's address under Authentication, Settings, Authorized domains in Firebase.":"Sign-in failed"+(c?": "+c:""),"warn")}
 function fbSignIn(){if(!FB.auth)return;var pr=new firebase.auth.GoogleAuthProvider();FB.auth.signInWithPopup(pr).catch(function(e){var c=(e&&e.code)||"";if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment")FB.auth.signInWithRedirect(pr);else fbAuthErr(e)})}
@@ -1714,7 +1725,7 @@ $("fbsync").onclick=function(){if(!FB.uid){toast("Sign in first.","warn");$("set
 $("fbrec").onclick=fbReconnect;
 $("fbdiag").onclick=function(){var d={version:BUILD,standalone:ISAPP,online:navigator.onLine,project:FB.cfg&&FB.cfg.projectId||"",authDomain:FB.cfg&&FB.cfg.authDomain||"",signedIn:!!FB.uid,email:FB.email,uid:FB.uid?FB.uid.slice(0,10)+"…":"",mode:FB.mode,phase:FB.phase,transport:FB.opts,ready:FB.ready,sready:FB.sready,dready:FB.dready,error:FB.err,errorMsg:FB.errMsg,trades:S.trades.length,lastSync:(function(){try{var x=+localStorage.getItem("lej.lastsync");return x?new Date(x).toISOString():""}catch(e){return""}})(),ua:navigator.userAgent.slice(0,140)};var t=JSON.stringify(d);var done=function(){toast("Diagnostics copied","ok")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});else fallbackCopy(t,done)};
 function fallbackCopy(t,done){try{var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-999px;top:0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);done()}catch(e){toast("Couldn't copy. Tap Sync now to retry.","warn")}}
-$("fbclear").onclick=function(){try{localStorage.removeItem("lej.fbcfg")}catch(e){}location.reload()};
+$("fbclear").onclick=function(){try{localStorage.removeItem("lej.fbcfg")}catch(e){}location.reload()};$("fbcopy").onclick=function(){if(!FB.cfg){toast("No config saved yet.","warn");return}var t=JSON.stringify(FB.cfg,null,1),done=function(){toast("Config copied","ok")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});else fallbackCopy(t,done)};
 function exportJson(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:SV,trades:S.trades,lists:lists(),days:S.days})],{type:"application/json"}));a.download="Journal backup "+today()+".json";a.click();bkSet(today());toast("Backup file created")}$("jex").onclick=exportJson;
 $("jim").onclick=function(){$("jfile").click()};
 $("cim").onclick=function(){$("cfile").click()};
@@ -1726,7 +1737,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.29",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.31",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
