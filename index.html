@@ -541,6 +541,24 @@ td{border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .mored{border:0;background:var(--field)}
 .toast{border:1px solid color-mix(in srgb,var(--glass-line) 60%,transparent)}
 
+/* Njenga Markets shared typography - SF Pro / SF Mono served locally from
+   fonts/sf. Personal-use Apple typefaces: do not redistribute. */
+@font-face{font-family:"SF Pro";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/sf/SF-Pro.woff2") format("woff2")}
+@font-face{font-family:"SF Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/sf/SFMono-Regular.woff2") format("woff2")}
+@font-face{font-family:"SF Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/sf/SFMono-Medium.woff2") format("woff2")}
+@font-face{font-family:"SF Mono";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/sf/SFMono-Semibold.woff2") format("woff2")}
+:root{
+  --sans:"SF Pro",-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --num:"SF Pro",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --font-body:var(--sans);
+  --font-display:var(--sans);
+}
+body{font-family:var(--sans);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+h1,h2,h3,.motto,.tt,.nvg h3,.nvc h3,.setsec summary{font-family:var(--font-display)}
+code,pre,kbd,samp,.mono{font-family:var(--mono)}
+.stat,.metric,.score,table td,.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
 </style>
 </head>
 <body class="booting">
