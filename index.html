@@ -603,6 +603,14 @@ code,pre,kbd,samp,.mono{font-family:var(--mono)}
 
 /* ================= pass 7: inline validation ================= */
 .bad, .bad input, input.bad, select.bad, textarea.bad{border-color:var(--loss)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--loss) 18%,transparent)!important}
+/* ================= pass 8: filter bar geometry ================= */
+#per{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-width:500px}
+#per button{font-size:var(--fs-label);min-height:30px;padding:4px 10px;justify-content:center}
+.filterbar select{height:36px}
+.filterbar .today{font-size:var(--fs-label)}
+@media(min-width:821px){.filterbar select{font-size:var(--fs-label)}}
+.filters select,.filters button{height:36px}
+
 </style>
 </head>
 <body class="booting">
@@ -1718,7 +1726,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.28",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.29",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
