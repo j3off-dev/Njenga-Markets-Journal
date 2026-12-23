@@ -647,7 +647,6 @@ h2{font-size:1.0625rem}
 html{background:var(--bg)}
 @media(max-width:820px){
   #tabs{background:color-mix(in srgb,var(--panel) 55%,transparent);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:none;transition:transform .32s var(--ease)}
-  #tabs.tabhide{transform:translateY(calc(100% + 12px))}
   #tabs button{transition:transform .18s var(--ease),color .18s var(--ease)}
   #tabs button:active{transform:scale(.94)}
 }
@@ -1393,7 +1392,7 @@ $("play").addEventListener("change",function(e){var t=e.target;if(!t.hasAttribut
 function drawDiscipline(d){if(!pageOn("metrics"))return;var rated=d.some(function(t){return t.plan});if(!rated&&!d.some(function(t){return t.mist&&t.mist.length})){$("t-plan").innerHTML='<div class="empty" style="text-align:left">Nothing rated yet. When you log or edit a trade, mark whether you followed your plan and tag any mistakes.</div>';$("t-mist").innerHTML="";$("mistp").innerHTML="";return}
  table("t-plan",rated?[["Followed plan",stats(d.filter(function(t){return t.plan==="Y"}))],["Broke plan",stats(d.filter(function(t){return t.plan==="N"}))]].filter(function(r){return r[1].n}):[],"Plan");
  table("t-mist",group(d,function(t){return t.mist||[]}).sort(function(a,b){return a[1].pnl-b[1].pnl}),"Mistake");drawMistP(d)}
-var RT=0;window.addEventListener("resize",function(){clearTimeout(RT);RT=setTimeout(showPg,150)});var lastY=0;window.addEventListener("scroll",function(){if(innerWidth>820)return;var y=window.scrollY||0,t=$("tabs");if(!t)return;if(y<40)t.classList.remove("tabhide");else if(y>lastY+6)t.classList.add("tabhide");else if(y<lastY-6)t.classList.remove("tabhide");lastY=y},{passive:true});
+var RT=0;window.addEventListener("resize",function(){clearTimeout(RT);RT=setTimeout(showPg,150)});
 /* command palette */
 var CI=0,CL=[];
 function cmdItems(q){var L=[],go=function(n,l){L.push({t:"Go to "+l,k:"Page",f:function(){VF.pg=n;try{localStorage.setItem("lej.pg",n)}catch(x){}render();window.scrollTo(0,0)}})};
@@ -1773,7 +1772,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.38",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.39",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
