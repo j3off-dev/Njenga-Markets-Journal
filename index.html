@@ -288,7 +288,7 @@ input,select,textarea{font-size:var(--fs-body)}
   --bg:#F2F2F7;--panel:#FFFFFF;--field:#E9E9EE;--line:rgba(60,60,67,.16);
   --ink:#1C1C1E;--mute:#636366;
   --gold:#C5A66B;--gi:#795900;
-  --win:#1E7A34;--loss:#C70012;--be:#795900;
+  --win:#1B7030;--loss:#C70012;--be:#795900;
   --brand:#C5A66B;--on:#1C1C1E;
   --navy:#1C1C1E;--cream:#FFFFFF;
   --hwin:#248A3D;--hloss:#D70015;--hneutral:#8E8E93;
@@ -622,6 +622,17 @@ header h1{font-size:.75rem}
 .kpi.big b{font-size:1.75rem}
 .fab{font-size:1.875rem}
 h2{font-size:1.0625rem}
+/* ================= pass 10: black window chrome in dark ================= */
+:root{--chrome:color-mix(in srgb,var(--panel) 58%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --chrome:color-mix(in srgb,var(--bg) 78%,transparent);
+  header{background:var(--chrome)}
+  #tabs{background:color-mix(in srgb,var(--bg) 84%,transparent)}
+}}
+:root[data-theme="dark"]{--chrome:color-mix(in srgb,var(--bg) 78%,transparent)}
+:root[data-theme="dark"] header{background:var(--chrome)}
+:root[data-theme="dark"] #tabs{background:color-mix(in srgb,var(--bg) 84%,transparent)}
+
 </style>
 </head>
 <body class="booting">
@@ -1737,7 +1748,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.32",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.33",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
