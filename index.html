@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#142337">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1764,7 +1764,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.36",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.37",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
