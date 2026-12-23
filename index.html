@@ -685,15 +685,15 @@ html{background:var(--bg)}
     <label>Date<input name="date" type="date" required></label>
     <label>Pair<select name="pair"></select></label>
     <div class="lab">Position<div class="seg" data-k="pos"><button type="button" data-v="Buy">Buy</button><button type="button" data-v="Sell">Sell</button></div></div>
+    <div class="lab full">Trading accounts<div class="chips" id="accs"></div></div>
     <label>Strategy<select name="strat"></select></label>
     <label>Entry model<select name="model"></select></label>
     <div class="lab">RR<input name="rr" type="number" step="any" min="0" inputmode="decimal" aria-label="RR"><div class="rrq"><button type="button" data-rr="1">1</button><button type="button" data-rr="2">2</button><button type="button" data-rr="3">3</button><button type="button" data-rr="4">4</button></div></div>
-    <label>Result R<input name="res" type="number" step="any" inputmode="decimal" placeholder="Actual, e.g. 1.4 or -0.6" aria-label="Result R"></label>
-    <div class="lab wide">Outcome<div class="seg" data-k="out"><button type="button" data-v="Win">Win</button><button type="button" data-v="Loss">Loss</button><button type="button" data-v="B.E">B.E</button><button type="button" data-v="">Still open</button></div></div><div class="lab full reswarn" id="reswarn" hidden></div>
-    <div class="lab full">Confluences<div class="chips" id="confs"></div></div>
     <label class="tl">Entry time<input name="en" class="tin" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><button type="button" class="nowb" data-now="en">Now</button></label>
     <label class="tl">Exit time<input name="ex" class="tin" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><button type="button" class="nowb" data-now="ex">Now</button></label>
-    <div class="lab full">Trading accounts<div class="chips" id="accs"></div></div>
+    <div class="lab full">Confluences<div class="chips" id="confs"></div></div>
+    <div class="lab wide">Outcome<div class="seg" data-k="out"><button type="button" data-v="Win">Win</button><button type="button" data-v="Loss">Loss</button><button type="button" data-v="B.E">B.E</button><button type="button" data-v="">Still open</button></div></div><div class="lab full reswarn" id="reswarn" hidden></div>
+    <label>Result R<input name="res" type="number" step="any" inputmode="decimal" placeholder="Actual, e.g. 1.4 or -0.6" aria-label="Result R"></label>
     <details class="mored" id="moref">
       <summary>More details <span class="note">context, plan, mistakes, grade, emotions</span></summary>
       <div class="moregrid"><label>Exit date<input name="exd" type="date" aria-label="Exit date"><span class="note" style="margin:0">Only if the trade closed on another day.</span></label>
@@ -948,7 +948,7 @@ function cl(n){return n>0?"win":n<0?"loss":""}
 
 /* ---------- form ---------- */
 function normT(v){v=String(v||"").trim();if(!v)return"";var m=v.match(/^(\d{1,2})[:.]?(\d{2})$/);if(!m)return null;var h=+m[1],n=+m[2];if(h>23||n>59)return null;return("0"+h).slice(-2)+":"+m[2]}
-document.addEventListener("input",function(e){var el=e.target;if(!el.classList||!el.classList.contains("tin"))return;var v=el.value.replace(/[^\d:.]/g,"").slice(0,5);if(v!==el.value)el.value=v});
+document.addEventListener("blur",function(e){var el=e.target;if(!el||!el.classList||!el.classList.contains("tin"))return;var v=normT(el.value);if(v)el.value=v},true);document.addEventListener("input",function(e){var el=e.target;if(!el.classList||!el.classList.contains("tin"))return;var v=el.value.replace(/[^\d:.]/g,"").slice(0,5);if(v!==el.value)el.value=v});
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 var editId=null,logAnother=false;
 function startEdit(id){var t=S.trades.filter(function(x){return String(x.id)===id})[0];if(!t)return;editId=t.id;var f=$("f");
@@ -1429,7 +1429,7 @@ $("f").addEventListener("keydown",function(e){
  if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
   var t2=e.target||{};
   if((t2.tagName==="INPUT"&&t2.type!=="date")||t2.tagName==="SELECT"){
-   var order=["date","pair","strat","model","rr","res","en","ex","htf","ltf","hlink","llink","setup","rem","peak"],ix=order.indexOf(t2.name);
+   var order=["date","pair","strat","model","rr","en","ex","res","htf","ltf","hlink","llink","setup","rem","peak"],ix=order.indexOf(t2.name);
    if(ix>-1){e.preventDefault();var nx=null;for(var j=ix+1;j<order.length&&!nx;j++){var cand=$("f").elements.namedItem(order[j]);if(cand&&cand.offsetParent!==null)nx=cand}(nx||$("sub")).focus();return}
   }
  }
@@ -1487,7 +1487,7 @@ function extras(){var all0=sorted(),sc=all0.filter(inScope),done=sc.filter(funct
  [].forEach.call(document.querySelectorAll("#per button"),function(b){b.classList.toggle("on",b.getAttribute("data-per")===VF.per)});segIndex(document.getElementById("per"));
  $("vacc").innerHTML='<option value="All">All accounts</option>'+S.accs.map(function(a){return'<option value="'+esc(a)+'"'+(a===VF.acc?" selected":"")+">"+esc(a)+"</option>"}).join("");
  var op=all0.filter(function(t){return!t.out}),ob=$("openbar");
- if(!op.length)ob.hidden=true;else{ob.hidden=false;ob.className="panel openbar";ob.innerHTML='<div class="olab">'+op.length+" open trade"+(op.length>1?"s":"")+"</div>"+op.map(function(t){return'<div class="orow"><span class="dot"></span><b>'+esc(t.pair)+"</b> "+t.pos+" \u00B7 "+esc(t.acc.join(", "))+" \u00B7 "+fmtDate(t.date)+(t.en?" from "+t.en+'<span class="el" data-since="'+esc(t.date+"T"+t.en)+'"></span>':"")+'<span class="grow"></span><button type="button" class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button type="button" class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button type="button" class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button><button type="button" class="ic" data-edit="'+t.id+'" aria-label="Edit trade">\u270E</button></div>'}).join("")}paintEls();
+ if(!op.length||(VF.pg!=="summary"&&VF.pg!=="trades"))ob.hidden=true;else{ob.hidden=false;ob.className="panel openbar";ob.innerHTML='<div class="olab">'+op.length+" open trade"+(op.length>1?"s":"")+"</div>"+op.map(function(t){return'<div class="orow"><span class="dot"></span><b>'+esc(t.pair)+"</b> "+t.pos+" \u00B7 "+esc(t.acc.join(", "))+" \u00B7 "+fmtDate(t.date)+(t.en?" from "+t.en+'<span class="el" data-since="'+esc(t.date+"T"+t.en)+'"></span>':"")+'<span class="grow"></span><button type="button" class="mini" data-close="'+t.id+'" data-o="Win">Win</button><button type="button" class="mini" data-close="'+t.id+'" data-o="Loss">Loss</button><button type="button" class="mini" data-close="'+t.id+'" data-o="B.E">B.E</button><button type="button" class="ic" data-edit="'+t.id+'" aria-label="Edit trade">\u270E</button></div>'}).join("")}paintEls();
  drawEq(done);var cb=all0.filter(function(t){return t.out&&inScope(t)});drawCal(cb);drawIns(done);drawAlert(cb);drawBk(all0.length);var tc=all0.filter(function(t){return t.date===today()&&(VF.acc==="All"||t.acc.indexOf(VF.acc)>-1)&&(!VF.model||t.model===VF.model)}),tr=0,to=0;tc.forEach(function(t){if(!t.out)to++;else tr+=rOf(t)});tr=Math.round(tr*100)/100;$("today").innerHTML=tc.length?"Today \u00B7 "+tc.length+" trade"+(tc.length>1?"s":"")+" \u00B7 <b class=\""+cl(tr)+"\">"+sg(tr)+" R</b>"+(to?" \u00B7 "+to+" open":""):"No trades today"}
 var LOGMAX=40,LOGSIG="",BK_DAYS=30;
 $("more").onclick=function(){LOGMAX+=40;render()};
@@ -1779,7 +1779,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.41",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.42",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
