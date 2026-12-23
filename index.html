@@ -639,17 +639,10 @@ h2{font-size:1.0625rem}
 .setsec summary{font-weight:600}
 #lists{gap:10px}
 #stg .bar2{margin-top:4px}
-/* ================= pass 12: iOS floating glass tab capsule ================= */
-@media(max-width:820px){
-  .tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;border:1px solid var(--glass-line);border-radius:999px;padding:6px;background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 color-mix(in srgb,var(--cream) 35%,transparent)}
-  .tabs button{border-radius:999px;padding:5px 0}
-  .tabs button.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gi)}
-  main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-  .fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .toasts{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-}
 
-@media(max-width:820px){#tabs button.on{background:color-mix(in srgb,var(--gold) 16%,transparent)!important;color:var(--gi)!important}}
+
+
+@media(max-width:820px){main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body class="booting">
@@ -1771,7 +1764,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.35",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.36",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
