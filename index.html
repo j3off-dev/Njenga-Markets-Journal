@@ -633,6 +633,12 @@ h2{font-size:1.0625rem}
 :root[data-theme="dark"] header{background:var(--chrome)}
 :root[data-theme="dark"] #tabs{background:color-mix(in srgb,var(--bg) 84%,transparent)}
 
+/* ================= pass 11: settings grouping ================= */
+#fbout,#fbclear{color:var(--loss)}
+#fbout:hover,#fbclear:hover{background:color-mix(in srgb,var(--loss) 12%,var(--field))}
+.setsec summary{font-weight:600}
+#lists{gap:10px}
+#stg .bar2{margin-top:4px}
 </style>
 </head>
 <body class="booting">
@@ -688,9 +694,7 @@ h2{font-size:1.0625rem}
     </details>
     <div class="full formfoot"><button class="primary" type="submit" id="sub">Add trade</button><button type="button" id="subn">Save &amp; log another</button><span class="hint">Ctrl + Enter saves · W/L/B sets outcome</span></div>
   </form>
-  <details><summary>Manage pairs, accounts and strategies</summary>
-    <div class="lists" id="lists"></div>
-  </details>
+
 </section>
 
 <section class="panel drawer csheet" id="csheet" hidden role="dialog" aria-modal="true" aria-labelledby="cst">
@@ -820,6 +824,10 @@ h2{font-size:1.0625rem}
 <div class="lb nv" id="st" hidden><div class="panel nvc" id="stc">
 <button type="button" class="x dclose" id="stx" aria-label="Close">✕</button>
 <h2>Settings</h2>
+<details class="setsec"><summary>Lists</summary>
+<p class="note" style="margin:0 0 8px">These feed the dropdowns and chips in the trade form, PMA and journal.</p>
+<div class="lists" id="lists"></div>
+</details>
 <details class="setsec"><summary>Playbooks</summary>
 <p class="note" style="margin:0 0 8px">Rules to tick on each trade, one per line, per strategy.</p>
 <div id="play"></div>
@@ -827,7 +835,7 @@ h2{font-size:1.0625rem}
 <details class="setsec"><summary>Cloud sync (Firebase)</summary>
 <p class="note" id="fbstate" style="margin:0 0 10px"></p>
 <label>Firebase config<textarea id="fbcfg" rows="7" spellcheck="false" placeholder="apiKey: &quot;…&quot;,&#10;authDomain: &quot;…&quot;,&#10;projectId: &quot;…&quot;,&#10;appId: &quot;…&quot;"></textarea></label>
-<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbcopy" hidden>Copy config</button><button type="button" id="fbsync">Sync now</button><button type="button" id="fbrec">Reconnect</button><button type="button" id="fbdiag">Copy diagnostics</button><button type="button" id="exp">Export CSV</button><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="cim">Import CSV</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
+<div class="tools" style="margin:10px 0"><button type="button" class="primary" id="fbsave">Save and connect</button><button type="button" id="fbin" hidden>Sign in with Google</button><button type="button" id="fbout" hidden>Sign out</button><button type="button" id="fbclear" hidden>Remove config</button><button type="button" id="fbcopy" hidden>Copy config</button><button type="button" id="fbsync">Sync now</button><button type="button" id="fbrec">Reconnect</button><button type="button" id="fbdiag">Copy diagnostics</button><input type="file" id="jfile" accept=".json,application/json" hidden><input type="file" id="cfile" accept=".csv,text/csv" hidden></div>
 <details><summary>Setup steps</summary>
 <ol>
 <li>Go to console.firebase.google.com and create a project (you can turn Analytics off).</li>
@@ -847,6 +855,10 @@ service cloud.firestore {
 }</pre>
 <p class="note">Google sign-in only works when the journal is opened from a web address, not from a file on your computer. Each trade is stored as its own small document under your account, and only you can read it.</p>
 </details>
+</details>
+<details class="setsec"><summary>Backup &amp; data</summary>
+<p class="note" style="margin:0 0 8px">JSON is a complete backup you can restore. CSV is a flat copy of each trade and loses mistakes, rules, screenshots and PMA details.</p>
+<div class="tools" style="margin:0 0 8px"><button type="button" id="jex">Export backup (JSON)</button><button type="button" id="jim">Import backup (JSON)</button><button type="button" id="exp">Export CSV</button><button type="button" id="cim">Import CSV</button></div>
 </details>
 <details class="setsec"><summary>Storage</summary>
 <div id="stg"></div>
@@ -1748,7 +1760,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.33",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.34",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
