@@ -1152,7 +1152,7 @@ function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+
 function periodStart(){if(VF.per==="custom")return VF.from||"";var d=new Date();if(VF.per==="month")return iso(d).slice(0,8)+"01";if(VF.per==="30"){d.setDate(d.getDate()-29);return iso(d)}if(VF.per==="week"){d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}return""}
 function inScope(t){return(VF.acc==="All"||t.acc.indexOf(VF.acc)>-1)&&(!VF.model||t.model===VF.model)&&(!PS||t.date>=PS)&&(VF.per!=="custom"||!VF.to||t.date<=VF.to)}
 var PGS=["summary","journal","trades","metrics","pma"];
-function showPg(){showPg0();drawAll()}
+function showPg(){showPg0();extras();drawAll()}
 function showPg0(){if(["pnl","strategy","risk","periods"].indexOf(VF.pg)>-1)VF.pg="metrics";if(PGS.indexOf(VF.pg)<0)VF.pg="summary";[].forEach.call(document.querySelectorAll(".pg"),function(el){el.hidden=el.getAttribute("data-pg")!==VF.pg});[].forEach.call(document.querySelectorAll("#tabs button"),function(b){var on=b.getAttribute("data-pg")===VF.pg;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")})}
 function dIso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function fillModels(){fillTFilters();var cu=VF.per==="custom";$("vrange").hidden=!cu;if(cu){if(!VF.from){var q=new Date();q.setDate(q.getDate()-29);VF.from=dIso(q)}$("vfrom").value=VF.from;$("vto").value=VF.to}$("vmodel").innerHTML='<option value="">All models</option>'+S.models.map(function(m){return'<option'+(m===VF.model?" selected":"")+">"+esc(m)+"</option>"}).join("")}
@@ -1779,7 +1779,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.42",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.43",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
