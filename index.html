@@ -658,6 +658,15 @@ html{background:var(--bg)}
 .toast button{flex:none;min-height:0;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent)}
 /* ================= pass 16: toast container geometry ================= */
 .toasts{left:0;right:0;transform:none;padding:0 12px}
+/* ================= pass 17: every control fits inside its capsule ================= */
+label.tl{position:relative}
+label.tl input{padding-right:66px}
+.nowb{bottom:7px;right:5px;height:24px;min-height:0;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gi);font-size:11px;line-height:1;display:inline-flex;align-items:center}
+@media(pointer:coarse){.nowb{height:30px;min-height:30px}}
+.chips button,.tag,.mini,.pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg button,.pseg button,.csseg button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow .mini{flex:none}
+.toast span{overflow-wrap:anywhere}
 </style>
 </head>
 <body class="booting">
@@ -692,7 +701,7 @@ html{background:var(--bg)}
     <label class="tl">Entry time<input name="en" class="tin" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><button type="button" class="nowb" data-now="en">Now</button></label>
     <label class="tl">Exit time<input name="ex" class="tin" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><button type="button" class="nowb" data-now="ex">Now</button></label>
     <div class="lab full">Confluences<div class="chips" id="confs"></div></div>
-    <div class="lab wide">Outcome<div class="seg" data-k="out"><button type="button" data-v="Win">Win</button><button type="button" data-v="Loss">Loss</button><button type="button" data-v="B.E">B.E</button><button type="button" data-v="">Still open</button></div></div><div class="lab full reswarn" id="reswarn" hidden></div>
+    <div class="lab wide">Outcome<div class="seg" data-k="out"><button type="button" data-v="Win">Win</button><button type="button" data-v="Loss">Loss</button><button type="button" data-v="B.E">B.E</button><button type="button" data-v="">Open</button></div></div><div class="lab full reswarn" id="reswarn" hidden></div>
     <label>Result R<input name="res" type="number" step="any" inputmode="decimal" placeholder="Actual, e.g. 1.4 or -0.6" aria-label="Result R"></label>
     <details class="mored" id="moref">
       <summary>More details <span class="note">context, plan, mistakes, grade, emotions</span></summary>
@@ -1779,7 +1788,7 @@ $("jfile").onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;var r
  var lo=o.lists||{};if(lo.play)Object.keys(lo.play).forEach(function(k){if(!(S.play[k]&&S.play[k].length))S.play[k]=lo.play[k]});if(lo.rules)Object.keys(lo.rules).forEach(function(k){if(!S.rules[k])S.rules[k]=lo.rules[k]});if(!S.goal&&lo.goal)S.goal=lo.goal;var l=o.lists||{};["pairs","accs","strats","confs","models","mistakes","moods","pmaKeep","pmaFix"].forEach(function(k){asList(l[k]).forEach(function(v){if((S[k]||(S[k]=[])).indexOf(v)<0)S[k].push(v)})});save();paintForm();render();toast("Imported "+n+" new trade"+(n===1?"":"s")+(u?", updated "+u+" with missing details":""))}catch(e){toast("That file isn't a journal backup.","warn")}inp.value=""};r.readAsText(fl)};
 
 /* ---------- installable app: service worker, install button, offline and update prompts ---------- */
-var BUILD="2026-12-17.43",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var BUILD="2026-12-17.44",DP=null,LATEST=null,DISMISSED="",LASTCK=0,ISAPP=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 function installNote(){var n=$("instn");$("instb").hidden=ISAPP;
  if(ISAPP)n.textContent="You are using the installed app.";
  else if(DP)n.textContent="Install the journal as an app on this device.";
